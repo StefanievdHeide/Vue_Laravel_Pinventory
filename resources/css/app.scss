@@ -1,0 +1,59 @@
+@use './base.scss';
+
+body {
+    background-color: base.$Black;
+}
+
+.main {
+    margin-left: 200px;
+}
+
+.sidenav {
+    height: 100%;
+    width: 200px;
+    position: fixed;
+    z-index: 1;
+    top: 0;
+    left: 0;
+    background-color: base.$BlackLight;
+    overflow-x: hidden;
+    padding-top: 20px;
+    box-shadow: 4px 0 12px rgba(0, 0, 0, 0.6); // gives that “floating” look
+    border-right: 1px solid base.$BlackLightHover; // subtle border for contrast
+
+    &__item {
+        padding: 6px 6px 6px 32px;
+        text-decoration: none;
+        font-size: 25px;
+        color: base.$White;
+        display: block;
+
+        &:hover {
+            color: base.$Gray;
+            background-color: base.$BlackLightHover;
+        }
+    }
+}
+
+.icon {
+
+    &__primary {
+        color: base.$White;
+    }
+}
+
+.buttonAdd {
+    width: auto;
+    padding: 45px;
+    border-radius: 15px;
+    border: 1.5px solid base.$White;
+    background-color: base.$BlackLightHover;
+    opacity: 0.7;
+
+    &:hover {
+        box-shadow: 0 4px 8px 5px rgba(0, 0, 0, 0.2), 0 6px 20px 2px rgba(0, 0, 0, 0.19);
+        opacity: 100;
+        
+    }
+
+}

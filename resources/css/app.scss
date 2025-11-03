@@ -1,6 +1,17 @@
 @use './base.scss';
 
+@font-face {
+    font-family: 'ArcadeClassic2';
+    src: 
+    url('../../public/assets/fonts/ARCADECLASSIC.TTF') format('woff2'),
+    url('../../public/assets/fonts/ARCADECLASSIC.TTF') format('woff');
+    // url('../../public/assets/fonts/ARCADECLASSIC.TTF') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
 body {
+    font-family: 'ArcadeClassic2', sans-serif;
     background-color: base.$Black;
 }
 
@@ -53,7 +64,50 @@ body {
     &:hover {
         box-shadow: 0 4px 8px 5px rgba(0, 0, 0, 0.2), 0 6px 20px 2px rgba(0, 0, 0, 0.19);
         opacity: 100;
-        
     }
 
+}
+
+.divider {
+    font-size: 30px;
+    display: flex;
+    align-items: center;
+    color: base.$BlackLight;
+
+    &::before, &::after {
+        flex: 1;
+        content: '';
+        padding: 1px;
+        background-color: base.$BlackLightHover;
+        margin: 5px;
+        border-radius: 5px;
+    }
+}
+
+.gallerycard {
+    background-color: base.$Black;
+    margin: 15px;
+    border-radius: 25px;
+    border: 2px solid base.$White;
+    float: left;
+    width: 254px;
+    cursor: pointer;
+    box-shadow: 0 4px 8px 5px rgba(0, 0, 0, 0.2), 0 6px 20px 2px rgba(0, 0, 0, 0.19);
+    
+    &__img {
+        border-radius: 25px 25px 0px 0px;
+        width: 250 px;
+        height: 250px;
+    }
+
+    &__title {
+        padding: 5px;
+        margin: 5px;
+        color: base.$White;
+        text-align: center;
+    }
+
+    &:hover {
+        opacity: 0.7;
+    }
 }

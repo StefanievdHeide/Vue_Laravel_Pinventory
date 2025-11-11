@@ -111,3 +111,54 @@ body {
         opacity: 0.7;
     }
 }
+
+.modal {
+
+    &__mask {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+    }
+
+    &__wrapper {
+        position: absolute;
+        top: 40%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+
+    &__container {
+        background: base.$BlackLight;
+        border: 2px solid base.$White;
+        padding: 20px;
+        border-radius: 15px;
+        max-width: 500px;
+        width: 100%;
+    }
+
+    &__header {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: base.$White;
+    }
+
+    &__body {
+        margin-top: 15px;
+        margin-bottom: 15px;
+        color: base.$Black;
+    }
+
+    &__footer {
+        // text-align: right;
+        display: flex;
+        justify-content: between;
+        color: base.$White;
+    }
+}
+
+.genre-select {
+    color: base.$Black; 
+}

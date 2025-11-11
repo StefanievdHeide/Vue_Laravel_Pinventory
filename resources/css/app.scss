@@ -1,17 +1,17 @@
 @use './base.scss';
 
 @font-face {
-    font-family: 'ArcadeClassic2';
+    font-family: 'PressStart';
     src: 
-    url('../../public/assets/fonts/ARCADECLASSIC.TTF') format('woff2'),
-    url('../../public/assets/fonts/ARCADECLASSIC.TTF') format('woff');
+    url('../../public/assets/fonts/prstartk.ttf') format('woff2'),
+    url('../../public/assets/fonts/prstartk.ttf') format('woff');
     // url('../../public/assets/fonts/ARCADECLASSIC.TTF') format('truetype');
     font-weight: normal;
     font-style: normal;
 }
 
 body {
-    font-family: 'ArcadeClassic2', sans-serif;
+    font-family: 'PressStart', sans-serif;
     background-color: base.$Black;
 }
 
@@ -35,7 +35,7 @@ body {
     &__item {
         padding: 6px 6px 6px 32px;
         text-decoration: none;
-        font-size: 25px;
+        font-size: 18px;
         color: base.$White;
         display: block;
 
@@ -69,7 +69,7 @@ body {
 }
 
 .divider {
-    font-size: 30px;
+    font-size: 18px;
     display: flex;
     align-items: center;
     color: base.$BlackLight;
@@ -125,7 +125,7 @@ body {
 
     &__wrapper {
         position: absolute;
-        top: 40%;
+        top: 50%;
         left: 50%;
         transform: translate(-50%, -50%);
     }

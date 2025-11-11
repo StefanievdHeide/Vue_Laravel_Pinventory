@@ -7,7 +7,12 @@
   import MultipleSelector from './MultipleSelector.vue';
   import FileInput from './FileInput.vue';
 
-  const isModalVisible = ref(false);
+const isModalVisible = ref(false);
+
+const imagePreviewUrl = ref<string | null>(null);
+
+// Image file to save
+const selectedImage = ref<File | null>(null);
 
   function openModal() {
     isModalVisible.value = true;
@@ -43,7 +48,8 @@
 
   const array = computed(() => [
     input,
-    { Genre: selectedGenre.value } 
+    { Genre: selectedGenre.value } ,
+    selectedImage.value
   ]);
 
    const filteredTextInputArray = computed(() => {
@@ -54,6 +60,16 @@
       return false;
     });
   });
+
+  const handleImageSelected = (file: File) => {
+    selectedImage.value = file;
+    console.log('Image selected:', file);
+  };
+
+  const handleImageCreation = (imageURL: string) => {
+    imagePreviewUrl.value = imageURL;
+    console.log(imageURL);
+  };
 
   function saveButton() {
     console.log(array.value);
@@ -72,12 +88,17 @@
 
   <Modal :isVisible="isModalVisible">
     <template #header>
-      <h1>I'm a Modal Header!</h1>
+      <h2 class="text-center">Add a new pin!</h2>
     </template>
 
     <template #body>
 
-      <FileInput/>
+
+      <div v-if="imagePreviewUrl" class="text-center mb-3">
+        <img :src="imagePreviewUrl" alt="Image preview" class="col-md-5 rounded img-thumbnail"/>
+      </div>
+
+      <FileInput @image-selected="handleImageSelected" @image-url="handleImageCreation"/>
         <div v-for="(x, index) in filteredTextInputArray" :key="index">
 
           <InputField v-model="input[x.label]" :options="[x]"/>

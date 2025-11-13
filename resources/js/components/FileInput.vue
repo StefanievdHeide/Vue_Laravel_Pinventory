@@ -39,10 +39,6 @@ const onFileChange = (event: Event) => {
         >
     </div>
 
-    <!-- <div v-if="imageURL" class="mt-3">
-      <img :src="imageURL" alt="Image preview" class="img-fluid" />
-    </div> -->
-
 </template>
 
 <style scoped lang="scss">

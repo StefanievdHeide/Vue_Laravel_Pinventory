@@ -6,13 +6,16 @@
   import type { Iinputarray } from '../interfaces';
   import MultipleSelector from './MultipleSelector.vue';
   import FileInput from './FileInput.vue';
+  import { loadLocalStorage } from '../localstorageconnection';
 
-const isModalVisible = ref(false);
+  const localStorageData = loadLocalStorage();
 
-const imagePreviewUrl = ref<string | null>(null);
+  const isModalVisible = ref(false);
 
-// Image file to save
-const selectedImage = ref<File | null>(null);
+  const imagePreviewUrl = ref<string | null>(null);
+
+  // Image file to save
+  const selectedImage = ref<File | null>(null);
 
   function openModal() {
     isModalVisible.value = true;
@@ -40,26 +43,14 @@ const selectedImage = ref<File | null>(null);
 
   const selectedGenre = ref<string>('');
   const genre = selectedGenre.value;
-  
-  const input = <Record<string, string>>({
-    Name: '',
-    Description: '',
-  });
 
-  const array = computed(() => [
-    input,
-    { Genre: selectedGenre.value } ,
-    selectedImage.value
-  ]);
-
-   const filteredTextInputArray = computed(() => {
-    return textInputArray.value.filter(item => {
-      if (selectedGenre.value === 'Music' && item.label === 'Band/Artist') return true;
-      if (selectedGenre.value === 'Video Game' && item.label === 'Video Game') return true;
-      if (item.label !== 'Band/Artist' && item.label !== 'Video Game') return true;
-      return false;
-    });
-  });
+  const visibleInputs = computed(() => {
+    return textInputArray.value.filter(x => {
+      if (x.label === 'Band/Artist' && selectedGenre.value !== 'Music') return false
+      if (x.label === 'Video Game' && selectedGenre.value !== 'Video Game') return false
+      return true
+    })
+  })
 
   const handleImageSelected = (file: File) => {
     selectedImage.value = file;
@@ -72,7 +63,23 @@ const selectedImage = ref<File | null>(null);
   };
 
   function saveButton() {
-    console.log(array.value);
+
+    // Reduces the array of objects into a single object, putting input.label as the key and input.value as value
+    // Starts with initial empty object, expect string keys and string values.
+    const saveInputs = visibleInputs.value.reduce((acc, input) => {
+      acc[input.label] = input.value
+      return acc
+    }, {} as Record<string, string>)
+
+    const saveData = {
+      inputs: saveInputs,
+      genre: selectedGenre.value,
+      imageUrl: imagePreviewUrl.value,
+    }
+
+    console.log(saveData)
+
+    console.log(localStorageData);
   }
 
 </script>
@@ -93,15 +100,14 @@ const selectedImage = ref<File | null>(null);
 
     <template #body>
 
-
       <div v-if="imagePreviewUrl" class="text-center mb-3">
         <img :src="imagePreviewUrl" alt="Image preview" class="col-md-5 rounded img-thumbnail"/>
       </div>
 
       <FileInput @image-selected="handleImageSelected" @image-url="handleImageCreation"/>
-        <div v-for="(x, index) in filteredTextInputArray" :key="index">
+        <div v-for="(x, index) in visibleInputs" :key="index">
 
-          <InputField v-model="input[x.label]" :options="[x]"/>
+          <InputField v-model="x.value" :options="[x]"/>
           <MultipleSelector v-if="x.label === 'Description'" v-model="selectedGenre" :genres="genreArray"/>
 
         </div>

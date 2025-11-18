@@ -21,8 +21,8 @@ const onFileChange = (event: Event) => {
     emit('image-url', imageURL)
   }
 
-  console.log(input);
-  console.log(file);
+  // console.log(input);
+  // console.log(file);
 };
 
 </script>

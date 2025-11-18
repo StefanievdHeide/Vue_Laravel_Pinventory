@@ -8,6 +8,12 @@
   import FileInput from './FileInput.vue';
   import { loadLocalStorage } from '../localstorageconnection';
 
+  import { uploadImageToCloudinary } from '../uploadimage';
+
+  import { ref as storageRef, uploadBytes, getDownloadURL } from 'firebase/storage'
+  import { collection, addDoc } from 'firebase/firestore'
+  import { db, storage } from '../firebaseconfig'
+
   const localStorageData = loadLocalStorage();
 
   const isModalVisible = ref(false);
@@ -54,13 +60,38 @@
 
   const handleImageSelected = (file: File) => {
     selectedImage.value = file;
-    console.log('Image selected:', file);
+    // console.log('Image selected:', file);
   };
 
   const handleImageCreation = (imageURL: string) => {
     imagePreviewUrl.value = imageURL;
-    console.log(imageURL);
+    // console.log(imageURL);
   };
+
+  async function savePin(saveInputs: Record<string, string>) {
+
+    if (!selectedImage.value) {
+      console.error("No image selected!");
+      return;
+    }
+
+  const imageUrl = await uploadImageToCloudinary(selectedImage.value);
+
+  console.log(imageUrl);
+
+  // Save data in Firestore
+    await addDoc(collection(db, "pins"), {
+        ...saveInputs,            // your Name, Description, etc.
+        genre: selectedGenre.value,
+        imageUrl: imageUrl,      // ⬅️ THIS is what you save
+        createdAt: new Date()
+      });
+
+
+      console.log(db);
+
+    console.log(storage);
+  }
 
   function saveButton() {
 
@@ -74,12 +105,14 @@
     const saveData = {
       inputs: saveInputs,
       genre: selectedGenre.value,
-      imageUrl: imagePreviewUrl.value,
+      rawImg: selectedImage.value,
     }
 
     console.log(saveData)
+    console.log(saveData.inputs)
 
-    console.log(localStorageData);
+    savePin(saveInputs);
+    
   }
 
 </script>

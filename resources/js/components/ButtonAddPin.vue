@@ -9,8 +9,6 @@
   import { loadLocalStorage } from '../localstorageconnection';
 
   import { uploadImageToCloudinary } from '../uploadimage';
-
-  import { ref as storageRef, uploadBytes, getDownloadURL } from 'firebase/storage'
   import { collection, addDoc } from 'firebase/firestore'
   import { db, storage } from '../firebaseconfig'
 
@@ -32,7 +30,7 @@
   }
 
   const textInputArray = ref<Iinputarray[]>([
-    {label: 'Name', value: ''},
+    {label: 'Title', value: ''},
     {label: 'Description', value: ''},
     {label: 'Band/Artist', value: ''},
     {label: 'Video Game', value: ''},
@@ -80,12 +78,12 @@
   console.log(imageUrl);
 
   // Save data in Firestore
-    await addDoc(collection(db, "pins"), {
-        ...saveInputs,            // your Name, Description, etc.
-        genre: selectedGenre.value,
-        imageUrl: imageUrl,      // ⬅️ THIS is what you save
-        createdAt: new Date()
-      });
+  await addDoc(collection(db, "pins"), {
+      ...saveInputs,            // your Name, Description, etc.
+      genre: selectedGenre.value,
+      imageUrl: imageUrl,      // ⬅️ THIS is what you save
+      createdAt: new Date()
+    });
 
 
       console.log(db);

@@ -6,9 +6,10 @@
   import type { Iinputarray } from '../interfaces';
   import MultipleSelector from './MultipleSelector.vue';
   import FileInput from './FileInput.vue';
-  import { loadLocalStorage } from '../localstorageconnection';
 
-  const localStorageData = loadLocalStorage();
+  import { uploadImageToCloudinary } from '../uploadimage';
+  import { collection, addDoc } from 'firebase/firestore'
+  import { db, storage } from '../firebaseconfig'
 
   const isModalVisible = ref(false);
 
@@ -26,7 +27,7 @@
   }
 
   const textInputArray = ref<Iinputarray[]>([
-    {label: 'Name', value: ''},
+    {label: 'Title', value: ''},
     {label: 'Description', value: ''},
     {label: 'Band/Artist', value: ''},
     {label: 'Video Game', value: ''},
@@ -54,13 +55,34 @@
 
   const handleImageSelected = (file: File) => {
     selectedImage.value = file;
-    console.log('Image selected:', file);
+    // console.log('Image selected:', file);
   };
 
   const handleImageCreation = (imageURL: string) => {
     imagePreviewUrl.value = imageURL;
-    console.log(imageURL);
+    // console.log(imageURL);
   };
+
+  async function savePin(saveInputs: Record<string, string>) {
+
+    if (!selectedImage.value) {
+      console.error("No image selected!");
+      return;
+    }
+
+    const imageUrl = await uploadImageToCloudinary(selectedImage.value);
+    console.log(imageUrl);
+    console.log(saveInputs);
+  
+    // Save data in Firestore
+    // await addDoc(collection(db, "pins"), {
+    //     ...saveInputs,            // Title and Description
+    //     genre: selectedGenre.value,
+    //     imageUrl: imageUrl, 
+    //     imageName: selectedImage.value?.name,     
+    //     createdAt: new Date()
+    // });
+  }
 
   function saveButton() {
 
@@ -74,12 +96,15 @@
     const saveData = {
       inputs: saveInputs,
       genre: selectedGenre.value,
-      imageUrl: imagePreviewUrl.value,
+      rawImg: selectedImage.value,
+      imgName: selectedImage.value?.name
     }
 
     console.log(saveData)
+    console.log(saveData.inputs)
 
-    console.log(localStorageData);
+    savePin(saveInputs);
+    
   }
 
 </script>
@@ -107,8 +132,9 @@
       <FileInput @image-selected="handleImageSelected" @image-url="handleImageCreation"/>
         <div v-for="(x, index) in visibleInputs" :key="index">
 
-          <InputField v-model="x.value" :options="[x]"/>
-          <MultipleSelector v-if="x.label === 'Description'" v-model="selectedGenre" :genres="genreArray"/>
+          <InputField v-model="x.value" :options="[x]" />
+          
+          <MultipleSelector v-if="x.label === 'Description'" v-model="selectedGenre" :genres="genreArray"/> 
 
         </div>
         

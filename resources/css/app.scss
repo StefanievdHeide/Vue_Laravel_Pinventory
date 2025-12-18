@@ -162,3 +162,10 @@ body {
 .genre-select {
     color: base.$Black; 
 }
+
+.pixi-container {
+    margin: 0 auto; /* Center the container */
+    padding: 20px; /* Add some padding around the container */
+    position: relative; /* Ensure it can hold the canvas */
+    overflow: hidden; /* Prevent any content from spilling over */
+}

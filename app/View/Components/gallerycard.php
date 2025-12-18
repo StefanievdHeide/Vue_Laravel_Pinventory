@@ -8,13 +8,10 @@ use Illuminate\View\Component;
 
 class gallerycard extends Component
 {
-    public $img;
-    public $title;
-
-    public function __construct($img, $title)
+    
+    public function __construct()
     {
-        $this->img = $img;
-        $this->title = $title;
+        
     }
 
     /**

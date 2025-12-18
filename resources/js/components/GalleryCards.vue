@@ -3,8 +3,10 @@
     import Modal from './Modal.vue';
     import { getFirestore, collection, getDocs } from 'firebase/firestore';
     import app from "../firebaseconfig.js";
+    import EditPinInfo from './EditPinInfo.vue';
 
     const isModalVisible = ref(false);
+    const isEditMode = ref(false);
 
     const db = getFirestore(app);
 
@@ -16,9 +18,21 @@
         isModalVisible.value = true;
     }
 
+    // Open edit modal
+    function openEdit() {
+        isModalVisible.value = false; // close details modal
+        isEditMode.value = true;      // open edit modal
+    }
+
+    function closeEdit() {
+        isEditMode.value = false;
+    }
+
+
+    // Load the data from the database, spread out the rest of the data in an object and sets it as the value of the pins array
     async function loadPins() {
-        const snapshot = await getDocs(collection(db, 'pins'));
-        pins.value = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        const dbData = await getDocs(collection(db, 'pins'));
+        pins.value = dbData.docs.map(doc => ({ id: doc.id, ...doc.data() }));
     }
 
     onMounted(loadPins);
@@ -43,6 +57,7 @@
     </div>
 
     <Modal :isVisible="isModalVisible">
+    
         <template #header>
             <h2 class="text-center">{{ selectedPin?.Title }}</h2>
         </template>
@@ -62,20 +77,26 @@
                 </div>
 
                 <div v-if="selectedPin.genre === 'Music' " class="text-center mb-3">
-                    <p>Video Game: {{ selectedPin['Band/Artist'] }}</p>
+                    <p>Band/Artist: {{ selectedPin['Band/Artist'] }}</p>
                 </div>
-                
+
             </div>
         </template>
 
         <template #footer>
-        <button @click="">Edit</button>
+        <button @click="openEdit">Edit</button>
         <button @click="closeModal">Close</button>
         </template>
     </Modal>
+
+    <EditPinInfo
+        :isVisible="isEditMode"
+        :selectedPin="selectedPin"
+        @close="closeEdit"
+    />
+        
   </div>
   
-    
 </template>
 
 <style scoped lang="scss">

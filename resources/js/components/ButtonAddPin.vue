@@ -6,13 +6,10 @@
   import type { Iinputarray } from '../interfaces';
   import MultipleSelector from './MultipleSelector.vue';
   import FileInput from './FileInput.vue';
-  import { loadLocalStorage } from '../localstorageconnection';
 
   import { uploadImageToCloudinary } from '../uploadimage';
   import { collection, addDoc } from 'firebase/firestore'
   import { db, storage } from '../firebaseconfig'
-
-  const localStorageData = loadLocalStorage();
 
   const isModalVisible = ref(false);
 
@@ -73,22 +70,18 @@
       return;
     }
 
-  const imageUrl = await uploadImageToCloudinary(selectedImage.value);
-
-  console.log(imageUrl);
-
-  // Save data in Firestore
-  await addDoc(collection(db, "pins"), {
-      ...saveInputs,            // your Name, Description, etc.
-      genre: selectedGenre.value,
-      imageUrl: imageUrl,      // ⬅️ THIS is what you save
-      createdAt: new Date()
-    });
-
-
-      console.log(db);
-
-    console.log(storage);
+    const imageUrl = await uploadImageToCloudinary(selectedImage.value);
+    console.log(imageUrl);
+    console.log(saveInputs);
+  
+    // Save data in Firestore
+    // await addDoc(collection(db, "pins"), {
+    //     ...saveInputs,            // Title and Description
+    //     genre: selectedGenre.value,
+    //     imageUrl: imageUrl, 
+    //     imageName: selectedImage.value?.name,     
+    //     createdAt: new Date()
+    // });
   }
 
   function saveButton() {
@@ -104,6 +97,7 @@
       inputs: saveInputs,
       genre: selectedGenre.value,
       rawImg: selectedImage.value,
+      imgName: selectedImage.value?.name
     }
 
     console.log(saveData)
@@ -138,8 +132,9 @@
       <FileInput @image-selected="handleImageSelected" @image-url="handleImageCreation"/>
         <div v-for="(x, index) in visibleInputs" :key="index">
 
-          <InputField v-model="x.value" :options="[x]"/>
-          <MultipleSelector v-if="x.label === 'Description'" v-model="selectedGenre" :genres="genreArray"/>
+          <InputField v-model="x.value" :options="[x]" />
+          
+          <MultipleSelector v-if="x.label === 'Description'" v-model="selectedGenre" :genres="genreArray"/> 
 
         </div>
         

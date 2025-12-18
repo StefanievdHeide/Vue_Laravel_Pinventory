@@ -6,6 +6,7 @@ import ButtonAdd from './components/ButtonAddPin.vue';
 import Modal from './components/Modal.vue';
 import InputField from './components/InputField.vue';
 import GalleryCards from './components/GalleryCards.vue';
+import PixiJsTest from './components/PixiJsTest.vue';
 
 const app = createApp({});
 
@@ -14,5 +15,6 @@ app.component('ButtonAdd', ButtonAdd);
 app.component('Modal', Modal);
 app.component('InputField', InputField);
 app.component('GalleryCards', GalleryCards)
+app.component('Pixijs', PixiJsTest)
 
 app.mount('#app');

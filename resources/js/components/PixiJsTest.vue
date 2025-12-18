@@ -9,11 +9,11 @@ let rect: Graphics;
 let masky: Graphics;
 
     const shapes = [ 
-        () => new Graphics().rect(0, 0, 400, 400).fill('orange'), 
-        () => new Graphics().star(160, 160, 5, 100).fill('yellow'), 
+        () => new Graphics().rect(-50, -50, 100, 100).fill('orange'), 
+        () => new Graphics().star(0, 0, 5, 100).fill('yellow'), 
         () => new Graphics().circle(0, 0, 100).fill('green'), 
         () => new Graphics().ellipse(0, 0, 150, 100).fill('red'), 
-        () => new Graphics().star(160, 160, 9, 100).fill('purple'), 
+        () => new Graphics().star(0, 0, 9, 100).fill('purple'), 
     ];
 
 onMounted(async () => {
@@ -28,23 +28,6 @@ onMounted(async () => {
     });
 
     pixiContainer.value.appendChild(app.canvas);
-
-    // rect = new Graphics().rect(0, 0, 400, 400).fill('blue');
-    // masky = new Graphics().star(160, 160, 8, 100).fill('yellow');
-
-    // masky.width = 240;
-    // masky.height = 240;
-
-    // rect.setMask({
-    //     mask: masky,
-    //     inverse: false,
-    // });
-
-    // Center stage
-    app.stage.position.set(
-        app.renderer.width / 2 - 200,
-        app.renderer.height / 2 - 200
-    );
 });
 
 // 3️⃣ Button click handler
@@ -52,32 +35,17 @@ function addShapes() {
     app.stage.removeChildren();
 
     const randomize = shapes[Math.floor(Math.random() * shapes.length)];
-    const masky = randomize();
+    const randomShape = randomize();
 
-    rect = new Graphics().rect(0, 0, 400, 400).fill('blue');
+    randomShape.scale.set(0.6);
 
-    masky.width = 240;
-    masky.height = 240;
+    // Center on stage
+    randomShape.position.set(
+        app.renderer.width / 2,
+        app.renderer.height / 2
+    );
 
-    rect.setMask({
-        mask: masky,
-        inverse: false,
-    });
-
-    // const randomize = shapes[Math.floor(Math.random() * shapes.length)];
-    // const randomShape = randomize();
-
-    // randomShape.height = 240;
-    // randomShape.width = 240;
-
-    // randomShape.pivot.set(
-    //     randomShape.width / 2,
-    //     randomShape.height / 2
-    // );
-
-    // randomShape.position.set(240, 240);
-
-    app.stage.addChild(rect, masky);
+    app.stage.addChild(randomShape);
 }
 </script>
 

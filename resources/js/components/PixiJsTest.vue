@@ -1,64 +1,92 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
-import { Application, Assets, Container, Sprite } from 'pixi.js';
+import { Application, Graphics } from 'pixi.js';
 
-const pixiContainer = ref<HTMLElement | null>(null); // ref for mounting Pixi.js canvas
+const pixiContainer = ref<HTMLElement | null>(null);
+
+let app: Application;
+let rect: Graphics;
+let masky: Graphics;
+
+    const shapes = [ 
+        () => new Graphics().rect(0, 0, 400, 400).fill('orange'), 
+        () => new Graphics().star(160, 160, 5, 100).fill('yellow'), 
+        () => new Graphics().circle(0, 0, 100).fill('green'), 
+        () => new Graphics().ellipse(0, 0, 150, 100).fill('red'), 
+        () => new Graphics().star(160, 160, 9, 100).fill('purple'), 
+    ];
 
 onMounted(async () => {
-    if (pixiContainer.value) {
-        // Create a new application instance
-        const app = new Application({
-            backgroundColor: 0x1099bb,
-            resizeTo: pixiContainer.value, // Automatically resize to container
-        });
 
-        // Initialize the PixiJS application
-        await app.init();
+    if (!pixiContainer.value) return;
 
-        // Ensure app.renderer is ready before accessing the view
-        if (app.view) {
-            pixiContainer.value.appendChild(app.view);
-        }
+    //initialise pixijs app
+    app = new Application();
+    await app.init({
+        background: '#FFFFFF',
+        resizeTo: pixiContainer.value,
+    });
 
-        // Create and add a container to the stage
-        const container = new Container();
-        app.stage.addChild(container);
+    pixiContainer.value.appendChild(app.canvas);
 
-        // Load the bunny texture
-        const texture = await Assets.load('https://pixijs.com/assets/bunny.png');
+    // rect = new Graphics().rect(0, 0, 400, 400).fill('blue');
+    // masky = new Graphics().star(160, 160, 8, 100).fill('yellow');
 
-        // Create a 5x5 grid of bunnies in the container
-        for (let i = 0; i < 25; i++) {
-            const bunny = new Sprite(texture);
-            bunny.x = (i % 5) * 40;
-            bunny.y = Math.floor(i / 5) * 40;
-            container.addChild(bunny);
-        }
+    // masky.width = 240;
+    // masky.height = 240;
 
-        const containerWidth = pixiContainer.value.offsetWidth;
-        const containerHeight = pixiContainer.value.offsetHeight;
+    // rect.setMask({
+    //     mask: masky,
+    //     inverse: false,
+    // });
 
-        app.renderer.resize(containerWidth, containerHeight);
-
-        // Move the container to the center of the canvas
-        container.x = containerWidth / 2;
-        container.y = containerHeight / 2;
-
-        // Center the bunny sprites in local container coordinates
-        container.pivot.x = container.width / 2;
-        container.pivot.y = container.height / 2;
-
-        // Listen for animate update
-        app.ticker.add((time) => {
-            // Continuously rotate the container
-            container.rotation -= 0.01 * time.deltaTime;
-        });
-    }
+    // Center stage
+    app.stage.position.set(
+        app.renderer.width / 2 - 200,
+        app.renderer.height / 2 - 200
+    );
 });
+
+// 3️⃣ Button click handler
+function addShapes() {
+    app.stage.removeChildren();
+
+    const randomize = shapes[Math.floor(Math.random() * shapes.length)];
+    const masky = randomize();
+
+    rect = new Graphics().rect(0, 0, 400, 400).fill('blue');
+
+    masky.width = 240;
+    masky.height = 240;
+
+    rect.setMask({
+        mask: masky,
+        inverse: false,
+    });
+
+    // const randomize = shapes[Math.floor(Math.random() * shapes.length)];
+    // const randomShape = randomize();
+
+    // randomShape.height = 240;
+    // randomShape.width = 240;
+
+    // randomShape.pivot.set(
+    //     randomShape.width / 2,
+    //     randomShape.height / 2
+    // );
+
+    // randomShape.position.set(240, 240);
+
+    app.stage.addChild(rect, masky);
+}
 </script>
 
 <template>
   <div ref="pixiContainer"></div>
+
+  <button class="col-md-3 buttonAdd" @click="addShapes">
+    <i class="icon__primary bi bi-plus display-2"></i>
+  </button>
 </template>
 
 <style scoped lang="scss">

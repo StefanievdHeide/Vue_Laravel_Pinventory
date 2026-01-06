@@ -19,6 +19,16 @@ export interface Ishapes {
     baseSize: number;
 };
 
+export interface Ibgshape {
+    layers: Array<() => Graphics>;
+}
+
+export interface Irarities {
+    tier: string,
+    colours: string[],
+    chance: number
+}
+
 // export interface IuserInput {
 //     name: string;
 //     description: string;

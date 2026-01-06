@@ -2,6 +2,8 @@
 import { onMounted, ref } from 'vue';
 import { Application, Graphics } from 'pixi.js';
 import type { Ishapes } from '../interfaces';
+import type { Ibgshape } from '../interfaces';
+import type { Irarities } from '../interfaces';
 
 const pixiContainer = ref<HTMLElement | null>(null);
 
@@ -27,57 +29,74 @@ function regularPolygon(sides: number, radius: number): Graphics {
     return g;
 }
 
-    const shapes: Ishapes[] = [ 
-        // { 
-        //     baseSize: 120, 
-        //     create: () => new Graphics().rect(-60, -60, 120, 120), 
-        // }, 
-        { 
-            baseSize: 120, 
-            create: () => new Graphics().star(0, 0, 5, 60), 
-        }, 
-        { 
-            baseSize: 120, 
-            create: () => new Graphics().circle(0, 0, 60), 
-        }, 
+function triangle(radius: number): Graphics {
+  const g = new Graphics();
+  const points: number[] = [];
+
+  for (let i = 0; i < 3; i++) {
+    const angle = (i / 3) * Math.PI * 2 - Math.PI / 2;
+    points.push(
+      Math.cos(angle) * radius,
+      Math.sin(angle) * radius
+    );
+  }
+
+  g.poly(points);
+  return g;
+}
+
+    const backroundShapes: Ibgshape[] = [
+        {
+            layers: [
+                () => regularPolygon(4, 180),
+                () => regularPolygon(8, 120),
+            ],
+        },
+        {
+            layers: [
+                () => new Graphics().circle(0, 0, 120),
+                () => new Graphics().star(0, 0, 5, 120),
+            ],
+        },
+        {
+            layers: [
+                () => new Graphics().circle(0, 0, 120),
+                () => triangle(120)
+            ],
+        },
+    ];
+
+    const palettes: Irarities[] = [
+        {
+            tier: "common",
+            colours: ['#6B8E23', '#3E6B3E'],
+            chance: 61
+        },
+        {
+            tier: "uncommon",
+            colours: ['#0077B6', '#48CAE4'],
+            chance: 25
+        },
+        {
+            tier: "rare",
+            colours: ['#5A189A', '#7B2CBF'],
+            chance: 8
+            
+        },
+        {
+            tier: "epic",
+            colours: ['#E09F00', '#FFB703'],
+            chance: 4
+        },
+        {
+            tier: "legendary",
+            colours: [],
+            chance: 1
+        }
         
-        { 
-            baseSize: 120, 
-            create: () => new Graphics().star(0, 0, 9, 60), 
-        },
-        {
-            baseSize: 120,
-            create: () => {
-                const g = new Graphics();
-
-                g.poly([
-                0, -60,    // top
-                52, 30,    // bottom right
-                -52, 30,   // bottom left
-                ]);
-
-                return g;
-            },
-        },
-        {
-            baseSize: 120,
-            create: () => regularPolygon(8, 60),
-        },
-        {
-            baseSize: 120,
-            create: () => regularPolygon(4, 60),
-        },
-        // { 
-        //     baseSize: 110, 
-        //     create: () => new Graphics().ellipse(0, 0, 80, 60), 
-        // }, 
     ];
 
-    const palettes = [
-        ['#264653', '#2A9D8F', '#E9C46A', '#F4A261', '#E76F51'],
-        ['#03045E', '#0077B6', '#00B4D8', '#90DBF4'],
-        ['#22223B', '#4A4E69', '#9A8C98', '#C9ADA7', '#F2E9E4'],
-    ];
+
 // T acts as placeholder for typescript type.
     function randomFrom<T>(arr: T[]): T {
         return arr[Math.floor(Math.random() * arr.length)];
@@ -97,23 +116,39 @@ onMounted(async () => {
     pixiContainer.value.appendChild(app.canvas);
 });
 
+function pickRarity() {
+    var filler = 100 - palettes.map(r => r.chance).reduce((sum, current) => sum + current);
+
+    if (filler <= 0) {
+        console.log("chances sum is higher than 100!");
+        return;
+    }
+
+    var probability = palettes.map((r, i) => Array(r.chance === 0 ? filler : r.chance).fill(i)).reduce((c, v) => c.concat(v), []);
+
+    var pIndex = Math.floor(Math.random() * 100);
+    var rarity = palettes[probability[pIndex]];
+
+    return rarity;
+
+}
+
+
 // 3️⃣ Button click handler
 function addShapes() {
     app.stage.removeChildren();
+    
+    const rarity = pickRarity();
+    
+    const backgroundSelection = randomFrom(backroundShapes);
 
-    const palette = randomFrom(palettes);
-    const layersAmount = Math.floor(Math.random() * 2) + 3;
+    backgroundSelection.layers.forEach((createLayer, index) => {
+        
+        const shape = createLayer()
+        console.log(shape);
 
-    console.log(layersAmount);
-
-    for (let i = 0; i < layersAmount; i++) {
-        const shapeSelection = randomFrom(shapes);
-        console.log("end");
-
-        console.log(shapeSelection);
-        const shape = shapeSelection.create();
-
-        const colour = randomFrom(palette);
+        const colour = rarity?.colours[index];
+        
         shape.fill(colour);
 
         shape.scale.set(0.6);
@@ -126,7 +161,7 @@ function addShapes() {
 
         app.stage.addChild(shape);
 
-    }
+    });
     
 }
 </script>

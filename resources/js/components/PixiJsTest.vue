@@ -90,7 +90,7 @@ function triangle(radius: number): Graphics {
         },
         {
             tier: "legendary",
-            colours: [],
+            colours: ['#D84315', '#FF6F00'],
             chance: 1
         }
         

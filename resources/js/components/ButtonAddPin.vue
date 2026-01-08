@@ -78,8 +78,7 @@
     // await addDoc(collection(db, "pins"), {
     //     ...saveInputs,            // Title and Description
     //     genre: selectedGenre.value,
-    //     imageUrl: imageUrl, 
-    //     imageName: selectedImage.value?.name,     
+    //     imageUrl: imageUrl,     
     //     createdAt: new Date()
     // });
   }
@@ -92,16 +91,6 @@
       acc[input.label] = input.value
       return acc
     }, {} as Record<string, string>)
-
-    const saveData = {
-      inputs: saveInputs,
-      genre: selectedGenre.value,
-      rawImg: selectedImage.value,
-      imgName: selectedImage.value?.name
-    }
-
-    console.log(saveData)
-    console.log(saveData.inputs)
 
     savePin(saveInputs);
     

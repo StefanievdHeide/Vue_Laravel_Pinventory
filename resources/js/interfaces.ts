@@ -1,3 +1,5 @@
+import { Graphics } from "pixi.js";
+
 export interface Igenres {
     label: string;
     value: string;
@@ -10,6 +12,21 @@ export interface Iinputarray {
 
 export interface ILocalStorageStructure {
     savedPinArray: [];
+}
+
+export interface Ishapes {
+    create: () => Graphics;
+    baseSize: number;
+};
+
+export interface Ibgshape {
+    layers: Array<() => Graphics>;
+}
+
+export interface Irarities {
+    tier: string,
+    colours: string[],
+    chance: number
 }
 
 // export interface IuserInput {

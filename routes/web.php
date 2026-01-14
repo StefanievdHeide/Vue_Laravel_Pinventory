@@ -8,4 +8,7 @@ Route::get('/', function () {
 Route::get('/PinGenerator', function () {
     return view('pingenerator');
 })->name('pingenerator');
+Route::get('/Pinboards', function () {
+    return view('pinboards');
+})->name('pinboards');
 

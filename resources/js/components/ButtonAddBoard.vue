@@ -1,6 +1,7 @@
 <script setup lang="ts">
-  import { computed, ref } from 'vue';
-  import Modal from './Modal.vue';
+    import { computed, ref } from 'vue';
+    import Modal from './Modal.vue';
+    import Pinboard from './Pinboard.vue';
 
   const isModalVisible = ref(false);
 
@@ -21,6 +22,8 @@
       <i class="icon__primary bi bi-plus display-2"></i>
   </button>
 
+  
+
   <!-- Modal -->
 
   <Modal :isVisible="isModalVisible">
@@ -29,8 +32,6 @@
     </template>
 
     <template #body>
-
-      <p>Hello</p>
         
     </template>
 

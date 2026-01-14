@@ -8,7 +8,7 @@
 
         <div class="row justify-content-center">
             <div class="d-flex flex-wrap justify-content-center" >
-                
+                <pinboard><pinboard>
             </div>
         </div>
 

@@ -1,19 +1,18 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
-import { Application, Graphics } from 'pixi.js';
+import * as PIXI from 'pixi.js';
 import type { Ishapes } from '../interfaces';
 import type { Ibgshape } from '../interfaces';
 import type { Irarities } from '../interfaces';
+import Button from './Button.vue';
 
 const pixiContainer = ref<HTMLElement | null>(null);
 
-let app: Application;
-let rect: Graphics;
-let masky: Graphics;
+let app: PIXI.Application;
 
 
-function regularPolygon(sides: number, radius: number): Graphics {
-    const g = new Graphics();
+function regularPolygon(sides: number, radius: number): PIXI.Graphics {
+    const g = new PIXI.Graphics();
     const points: number[] = [];
 
     for (let i = 0; i < sides; i++) {
@@ -29,8 +28,8 @@ function regularPolygon(sides: number, radius: number): Graphics {
     return g;
 }
 
-function triangle(radius: number): Graphics {
-  const g = new Graphics();
+function triangle(radius: number): PIXI.Graphics {
+  const g = new PIXI.Graphics();
   const points: number[] = [];
 
   for (let i = 0; i < 3; i++) {
@@ -44,7 +43,6 @@ function triangle(radius: number): Graphics {
   g.poly(points);
   return g;
 }
-
     const backroundShapes: Ibgshape[] = [
         {
             layers: [
@@ -54,127 +52,118 @@ function triangle(radius: number): Graphics {
         },
         {
             layers: [
-                () => new Graphics().circle(0, 0, 120),
-                () => new Graphics().star(0, 0, 5, 120),
+                () => new PIXI.Graphics().circle(0, 0, 120),
+                () => new PIXI.Graphics().star(0, 0, 5, 120),
             ],
         },
         {
             layers: [
-                () => new Graphics().circle(0, 0, 120),
+                () => new PIXI.Graphics().circle(0, 0, 120),
                 () => triangle(120)
             ],
         },
     ];
-
-    const palettes: Irarities[] = [
-        {
-            tier: "common",
-            colours: ['#6B8E23', '#3E6B3E'],
-            chance: 61
-        },
-        {
-            tier: "uncommon",
-            colours: ['#0077B6', '#48CAE4'],
-            chance: 25
-        },
-        {
-            tier: "rare",
-            colours: ['#5A189A', '#7B2CBF'],
-            chance: 8
-            
-        },
-        {
-            tier: "epic",
-            colours: ['#E09F00', '#FFB703'],
-            chance: 4
-        },
-        {
-            tier: "legendary",
-            colours: ['#D84315', '#FF6F00'],
-            chance: 1
-        }
-        
-    ];
-
-
-// T acts as placeholder for typescript type.
-    function randomFrom<T>(arr: T[]): T {
-        return arr[Math.floor(Math.random() * arr.length)];
-    }
 
 onMounted(async () => {
 
     if (!pixiContainer.value) return;
 
     //initialise pixijs app
-    app = new Application();
+    app = new PIXI.Application();
+
     await app.init({
         background: '#FFFFFF',
         resizeTo: pixiContainer.value,
     });
 
+    app.stage.eventMode = 'static';
+    app.stage.hitArea = app.screen;
+    app.stage.on('pointerup', onDragEnd);
+    app.stage.on('pointerupoutside', onDragEnd);
+
     pixiContainer.value.appendChild(app.canvas);
 });
 
-function pickRarity() {
-    var filler = 100 - palettes.map(r => r.chance).reduce((sum, current) => sum + current);
-
-    if (filler <= 0) {
-        console.log("chances sum is higher than 100!");
-        return;
-    }
-
-    var probability = palettes.map((r, i) => Array(r.chance === 0 ? filler : r.chance).fill(i)).reduce((c, v) => c.concat(v), []);
-
-    var pIndex = Math.floor(Math.random() * 100);
-    var rarity = palettes[probability[pIndex]];
-
-    return rarity;
-
-}
-
-
-// 3️⃣ Button click handler
 function addShapes() {
     app.stage.removeChildren();
     
-    const rarity = pickRarity();
-    
-    const backgroundSelection = randomFrom(backroundShapes);
-
-    backgroundSelection.layers.forEach((createLayer, index) => {
+        const graphic = new PIXI.Graphics().circle(0, 0, 120);
+        graphic.fill('#E09F00');
         
-        const shape = createLayer()
-        console.log(shape);
-
-        const colour = rarity?.colours[index];
+        const texture = app.renderer.generateTexture(graphic);
+        const shape = new PIXI.Sprite(texture);
+        shape.eventMode = 'static';
+        shape.cursor = 'pointer';
+        shape.anchor.set(0.5);
+        shape.on('pointerdown', onDragStart, shape);
         
-        shape.fill(colour);
-
-        shape.scale.set(0.6);
-
-        // Center on stage
-        shape.position.set(
-            app.renderer.width / 2,
-            app.renderer.height / 2
-        );
-
         app.stage.addChild(shape);
+        
+        let resizing = false;
+        let startY = 0;
+        let startScale = 1;
 
-    });
-    
+        shape.on('rightdown', (e) => {
+            resizing = true;
+            startY = e.global.y;
+            startScale = shape.scale.x;
+        });
+
+        app.stage.on('pointermove', (e) => {
+            if (!resizing) return;
+
+            const delta = (e.global.y - startY) * 0.005;
+            const scale = Math.max(0.1, startScale + delta);
+            shape.scale.set(scale);
+        });
+
+        app.stage.on('pointerup', () => {
+            resizing = false;
+        });
 }
+
+let dragTarget: any = null;
+
+function onDragMove(event: any) {
+  if (dragTarget) {
+    dragTarget.parent.toLocal(event.global, null, dragTarget.position);
+  }
+}
+
+function onDragStart(this: any) {
+  // store a reference to the data
+  // the reason for this is because of multitouch
+  // we want to track the movement of this particular touch
+  // this.data = event.data;
+  this.alpha = 0.5;
+  dragTarget = this;
+  app.stage.on('pointermove', onDragMove);
+}
+
+function onDragEnd() {
+  if (dragTarget) {
+    app.stage.off('pointermove', onDragMove);
+    dragTarget.alpha = 1;
+    dragTarget = null;
+  }
+}
+
+
+
+
 </script>
 
 <template>
     <div ref="pixiContainer">
     </div>
 
-    <div class="col-md-6">
+    <div class="col-md-10">
         <button class="col-md-3 buttonAdd" @click="addShapes">
             <i class="icon__primary bi bi-plus display-2"></i>
         </button>
     </div>
+
+    <Button icon="-circle-fill" @click=""></Button>
 
   
 </template>

@@ -4,18 +4,25 @@ import { ref } from 'vue';
 defineProps({
     icon: {
         type: String,
-        default: '-plus',
+        default: null,
+    },
+    class: {
+        type: String,
+        default: ' ',
+    },
+    imageIcon: {
+        type: String,
+        default: null,
     }
 });
 
 </script>
 
 <template>
-
-    <!--  -->
   
-    <button class="col-md-3 buttonAdd">
-        <i :class="['icon__primary ', `bi bi${icon}`, 'display-2']"></i>
+    <button class="col-md-2 buttonAdd">
+        <i v-if="icon" :class="['icon__primary ', `bi bi${icon}`, 'display-2' ]"></i>
+        <img v-if="imageIcon" :src="imageIcon" alt="" class="col-md-2 border border-warning"/>
     </button>
 
 </template>

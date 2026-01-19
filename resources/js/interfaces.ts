@@ -15,9 +15,16 @@ export interface ILocalStorageStructure {
 }
 
 export interface Ishapes {
+    id: string;
     create: () => Graphics;
-    baseSize: number;
 };
+
+export interface Isprites {
+    id: string;
+    path: string;
+}
+
+
 
 export interface Ibgshape {
     layers: Array<() => Graphics>;

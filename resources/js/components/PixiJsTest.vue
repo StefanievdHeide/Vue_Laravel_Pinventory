@@ -11,14 +11,14 @@ const isModalVisible = ref(false);
 const selectedItem = ref<Ishapes | Isprites | null>(null);
 const selectedColor = ref();
 
-  function openModal(item: Ishapes | Isprites) {
+function openModal(item: Ishapes | Isprites) {
     selectedItem.value = item;
     isModalVisible.value = true;
-  }
+}
 
-  function closeModal() {
+function closeModal() {
     isModalVisible.value = false;
-  }
+}
 
 
 function regularPolygon(sides: number, radius: number): PIXI.Graphics {
@@ -115,12 +115,26 @@ const webpDB: Isprites[] = [
     },
 ];
 
+const paths: string[] = [];
+const textureCache: Record<string, PIXI.Texture> = {};
+
 onMounted(async () => {
 
     if (!pixiContainer.value) return;
 
     //initialise pixijs app
     app = new PIXI.Application();
+
+    webpDB.forEach((item, index) => {
+        paths.push(item.path)
+    })
+
+    const textures =  await PIXI.Assets.load(paths);
+
+    for (const path of paths) {
+        textureCache[path] = textures[path];
+    }
+    console.log(textures);
 
     await app.init({
         background: '#FFFFFF',
@@ -174,6 +188,8 @@ function addShapes() {
 
     if('create' in selectedItem.value) {
 
+        console.log(selectedColor.value);
+
         const graphic = selectedItem.value.create().fill(selectedColor.value);
         const shape = graphicToSprite(graphic);
 
@@ -188,7 +204,10 @@ function addShapes() {
         app.stage.addChild(shape);
 
     }   else if ('path' in selectedItem.value) {
-        const sprite = PIXI.Sprite.from(selectedItem.value.path);
+        const path = selectedItem.value.path;
+
+        const sprite = new PIXI.Sprite(textureCache[path]);
+
         sprite.anchor.set(0.5);
         sprite.tint = parseInt(selectedColor.value.replace('#', '0x')); // if you want to color it
         sprite.eventMode = 'static';

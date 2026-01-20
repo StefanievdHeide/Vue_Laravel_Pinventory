@@ -108,10 +108,10 @@ const shapeDB: Ishapes[] = [
 const webpDB: Isprites[] = [
     { 
         id: 'shield', 
-        path: '/assets/Pin_Sprites/Shield_Emblem_BO.webp' 
+        path: '/assets/Pin_Sprites/Shield_Emblem_BO_White.webp' 
     },
     {   id: 'spade', 
-        path: '/assets/Pin_Sprites/Spade_Emblem_BO.webp' 
+        path: '/assets/Pin_Sprites/Spade_Emblem_BO_White.webp' 
     },
 ];
 
@@ -187,9 +187,6 @@ function addShapes() {
     if (!selectedItem.value) return;
 
     if('create' in selectedItem.value) {
-
-        console.log(selectedColor.value);
-
         const graphic = selectedItem.value.create().fill(selectedColor.value);
         const shape = graphicToSprite(graphic);
 
@@ -205,11 +202,11 @@ function addShapes() {
 
     }   else if ('path' in selectedItem.value) {
         const path = selectedItem.value.path;
-
-        const sprite = new PIXI.Sprite(textureCache[path]);
-
+        const sprite = new PIXI.Sprite(textureCache[path]); 
         sprite.anchor.set(0.5);
-        sprite.tint = parseInt(selectedColor.value.replace('#', '0x')); // if you want to color it
+        sprite.scale.set(0.2);
+        // Convert hex code colour to number string to change tint
+        sprite.tint = parseInt(selectedColor.value.replace('#', ''), 16);
         sprite.eventMode = 'static';
         sprite.cursor = 'pointer';
         sprite.on('pointerdown', onDragStart, sprite);
@@ -222,8 +219,6 @@ function addShapes() {
         app.stage.addChild(sprite);
 
     }
-
-    
 
     closeModal();
 }
@@ -275,24 +270,20 @@ function onDragEnd() {
     </div>
 
     <Modal :isVisible="isModalVisible">
-    <template #header>
-      <h2 class="text-center">Pick a colour!</h2>
-    </template>
+        <template #header>
+            <h2 class="text-center">Pick a colour!</h2>
+        </template>
 
-    <template #body>
+        <template #body>
+            <input type="color" v-model="selectedColor" class="d-flex flex-wrap justify-content-center">
+        </template>
 
-        <input type="color" v-model="selectedColor">
-
-    </template>
-
-    <template #footer>
-        <button @click="addShapes()">Add</button>
-        <button @click="closeModal">Close</button>
-    </template>
+        <template #footer>
+            <button @click="addShapes()">Add</button>
+            <button @click="closeModal">Close</button>
+        </template>
   </Modal>
 
-    
-  
 </template>
 
 <style scoped lang="scss">

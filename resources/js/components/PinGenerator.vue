@@ -20,7 +20,7 @@ function closeModal() {
     isModalVisible.value = false;
 }
 
-
+// Function to create shapes with sharp corners such as octagon, square etc.
 function regularPolygon(sides: number, radius: number): PIXI.Graphics {
     const g = new PIXI.Graphics();
     const points: number[] = [];
@@ -30,8 +30,8 @@ function regularPolygon(sides: number, radius: number): PIXI.Graphics {
     for (let i = 0; i < sides; i++) {
         const angle = (i / sides) * Math.PI * 2 + rotationOffset;
         points.push(
-        Math.cos(angle) * radius,
-        Math.sin(angle) * radius
+            Math.cos(angle) * radius,
+            Math.sin(angle) * radius
         );
     }
 
@@ -39,6 +39,7 @@ function regularPolygon(sides: number, radius: number): PIXI.Graphics {
     return g;
 }
 
+// Function for generating a heart shape
 function heart(radius: number, detail = 60): PIXI.Graphics {
   const g = new PIXI.Graphics();
   const points: number[] = [];
@@ -47,12 +48,12 @@ function heart(radius: number, detail = 60): PIXI.Graphics {
     const t = (i / detail) * Math.PI * 2;
 
     const x =
-      16 * Math.pow(Math.sin(t), 3) * radius * 0.05;
+        16 * Math.pow(Math.sin(t), 3) * radius * 0.05;
     const y =
-      -(13 * Math.cos(t)
-      - 5 * Math.cos(2 * t)
-      - 2 * Math.cos(3 * t)
-      - Math.cos(4 * t)) * radius * 0.05;
+        -(13 * Math.cos(t)
+        - 5 * Math.cos(2 * t)
+        - 2 * Math.cos(3 * t)
+        - Math.cos(4 * t)) * radius * 0.05;
 
     points.push(x, y);
   }
@@ -61,6 +62,7 @@ function heart(radius: number, detail = 60): PIXI.Graphics {
   return g;
 }
 
+// Function for creating a triangle shape
 function triangle(radius: number): PIXI.Graphics {
   const g = new PIXI.Graphics();
   const points: number[] = [];
@@ -78,7 +80,6 @@ function triangle(radius: number): PIXI.Graphics {
 }
 
 const shapeDB: Ishapes[] = [
-
     {
         id: 'circle',
         create: () =>  new PIXI.Graphics().circle(0, 0, 120),
@@ -103,7 +104,7 @@ const shapeDB: Ishapes[] = [
         id: 'heart',
         create: () => heart(120),
     }
-]
+];
 
 const webpDB: Isprites[] = [
     { 
@@ -127,22 +128,22 @@ onMounted(async () => {
 
     webpDB.forEach((item, index) => {
         paths.push(item.path)
-    })
+    });
 
     const textures =  await PIXI.Assets.load(paths);
 
     for (const path of paths) {
         textureCache[path] = textures[path];
     }
-    console.log(textures);
 
     await app.init({
-        background: '#FFFFFF',
+        background: '#2a292a',
         resizeTo: pixiContainer.value,
     });
 
     app.stage.eventMode = 'static';
     app.stage.hitArea = app.screen;
+    app.stage.on('pointermove', onDragMove);
     app.stage.on('pointerup', onDragEnd);
     app.stage.on('pointerupoutside', onDragEnd);
 
@@ -159,15 +160,15 @@ function graphicToSprite(graphic: PIXI.Graphics) {
     return sprite;
 }
 
-function resizableShape(shape: PIXI.Sprite) {
+function resizableShape(container: PIXI.Container, handle: PIXI.Graphics) {
     let resizing = false;
     let startY = 0;
     let startScale = 1;
 
-    shape.on('rightdown', (e) => {
+    container.on('rightdown', (e) => {
         resizing = true;
         startY = e.global.y;
-        startScale = shape.scale.x;
+        startScale = container.scale.x;
     });
 
     app.stage.on('pointermove', (e) => {
@@ -175,13 +176,70 @@ function resizableShape(shape: PIXI.Sprite) {
 
         const delta = (e.global.y - startY) * 0.005;
         const scale = Math.max(0.1, startScale + delta);
-        shape.scale.set(scale);
+        container.scale.set(scale);
+        handle.scale.set(1 / container.scale.x);
     });
 
     app.stage.on('pointerup', () => {
         resizing = false;
     });
 }
+
+function rotatable(container: PIXI.Container, handle: PIXI.Graphics) {
+    
+    let rotating = false;
+    let startAngle = 0;
+    let startRotation = 0;
+
+    handle.on('pointerdown', (e) => {
+        e.stopPropagation();
+
+        rotating = true;
+
+        const pos = container.getGlobalPosition();
+
+        startAngle = Math.atan2(e.global.y - pos.y, e.global.x - pos.x);
+        startRotation = container.rotation;        
+    });
+
+    app.stage.on('pointermove', (e) => {
+        if(!rotating) return;
+
+        const pos = container.getGlobalPosition();
+
+        const angle = Math.atan2(e.global.y - pos.y, e.global.x - pos.x);
+
+
+        container.rotation = startRotation + (angle - startAngle);
+    });
+
+    app.stage.on('pointerup', () => {
+        rotating = false;
+    });
+
+}
+
+function makeTransformCont(sprite: PIXI.Sprite){
+
+    const container = new PIXI.Container();
+    container.addChild(sprite);
+
+    sprite.position.set(0, 0);
+    sprite.anchor.set(0.5);
+
+    app.stage.addChild(container);
+
+    const handle = new PIXI.Graphics().circle(0, -150, 8).fill('#00A8FF');
+    // handle.scale.set(1/ container.scale.x);
+
+    handle.eventMode = 'static';
+    handle.cursor = 'crosshair';
+
+    container.addChild(handle);
+
+    return { container, sprite, handle };
+}
+
 
 function addShapes() {
     if (!selectedItem.value) return;
@@ -190,15 +248,25 @@ function addShapes() {
         const graphic = selectedItem.value.create().fill(selectedColor.value);
         const shape = graphicToSprite(graphic);
 
-        shape.on('pointerdown', onDragStart, shape);
-        resizableShape(shape);
+        shape.position.set(0, 0);
 
-        shape.position.set(
+        const { container, handle } = makeTransformCont(shape);
+
+        container.position.set(
             app.renderer.width / 2,
             app.renderer.height / 2
         );
 
-        app.stage.addChild(shape);
+        shape.eventMode = 'static';
+        shape.cursor = 'pointer';
+
+        shape.on('pointerdown', function(e) {
+            onDragStart.call(container, e);
+        });
+        resizableShape(container, handle);
+        rotatable(container, handle);
+
+        app.stage.addChild(container);
 
     }   else if ('path' in selectedItem.value) {
         const path = selectedItem.value.path;
@@ -210,46 +278,49 @@ function addShapes() {
         sprite.eventMode = 'static';
         sprite.cursor = 'pointer';
         sprite.on('pointerdown', onDragStart, sprite);
-        resizableShape(sprite);
+
+        // resizableShape(sprite);
 
         sprite.position.set(
             app.renderer.width / 2,
             app.renderer.height / 2
         );
         app.stage.addChild(sprite);
-
     }
 
     closeModal();
 }
 
-let dragTarget: any = null;
+let dragTarget: PIXI.Container | null= null;
+let dragOffset = new PIXI.Point();
 
-function onDragMove(event: any) {
-  if (dragTarget) {
-    dragTarget.parent.toLocal(event.global, null, dragTarget.position);
-  }
+function onDragStart(this: PIXI.Container, e: PIXI.FederatedPointerEvent) {
+    dragTarget = this;
+    this.alpha = 0.7;
+    
+    const pos = this.getGlobalPosition();
+    dragOffset.set(e.global.x - pos.x, e.global.y -pos.y);
 }
 
-function onDragStart(this: any) {
-  this.alpha = 0.5;
-  dragTarget = this;
-  app.stage.on('pointermove', onDragMove);
+function onDragMove(e: PIXI.FederatedPointerEvent) {
+    if (!dragTarget) return;
+
+    dragTarget.position.set(
+        e.global.x - dragOffset.x,
+        e.global.y - dragOffset.y
+    );
 }
 
 function onDragEnd() {
-  if (dragTarget) {
-    app.stage.off('pointermove', onDragMove);
+    if (!dragTarget) return;
     dragTarget.alpha = 1;
     dragTarget = null;
-  }
 }
 
 </script>
 
 <template>
-    <div ref="pixiContainer">
-    </div>
+    <div ref="pixiContainer"></div>
 
     <div class="col-md-10">
 

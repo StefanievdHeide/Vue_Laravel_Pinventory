@@ -6,7 +6,7 @@
         <div class="row justify-content-center">
             <div class="d-flex flex-wrap justify-content-center">
                 <div class="pixi-container col-md-8">
-                    <pixijs></pixijs>
+                    <pin-generator></pin-generator>
                 </div>
             </div>
         </div>

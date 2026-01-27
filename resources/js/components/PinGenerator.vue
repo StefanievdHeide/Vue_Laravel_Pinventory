@@ -146,6 +146,7 @@ onMounted(async () => {
     app.stage.on('pointermove', onDragMove);
     app.stage.on('pointerup', onDragEnd);
     app.stage.on('pointerupoutside', onDragEnd);
+    app.canvas.addEventListener('wheel', e => e.preventDefault(), { passive: false });
 
     pixiContainer.value.appendChild(app.canvas);
 });
@@ -161,27 +162,17 @@ function graphicToSprite(graphic: PIXI.Graphics) {
 }
 
 function resizableShape(container: PIXI.Container, handle: PIXI.Graphics) {
-    let resizing = false;
-    let startY = 0;
-    let startScale = 1;
+    container.eventMode = 'static';
 
-    container.on('rightdown', (e) => {
-        resizing = true;
-        startY = e.global.y;
-        startScale = container.scale.x;
-    });
+    container.on('wheel', (e: PIXI.FederatedWheelEvent) => {
+        e.preventDefault();
 
-    app.stage.on('pointermove', (e) => {
-        if (!resizing) return;
+        const scaleFactor = e.deltaY > 0 ? 0.95 : 1.05;
+        const newScale = Math.max(0.1, container.scale.x * scaleFactor);
 
-        const delta = (e.global.y - startY) * 0.005;
-        const scale = Math.max(0.1, startScale + delta);
-        container.scale.set(scale);
-        handle.scale.set(1 / container.scale.x);
-    });
+        container.scale.set(newScale);
 
-    app.stage.on('pointerup', () => {
-        resizing = false;
+        handle.scale.set(1 / newScale);
     });
 }
 

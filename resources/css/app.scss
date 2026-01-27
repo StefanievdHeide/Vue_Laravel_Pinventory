@@ -168,4 +168,7 @@ body {
     padding: 20px; /* Add some padding around the container */
     position: relative; /* Ensure it can hold the canvas */
     overflow: hidden; /* Prevent any content from spilling over */
+
+
+    aspect-ratio: 1 / 1;
 }

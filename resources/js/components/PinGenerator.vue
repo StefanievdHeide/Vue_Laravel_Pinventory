@@ -10,6 +10,7 @@ let app: PIXI.Application;
 const isModalVisible = ref(false);
 const selectedItem = ref<Ishapes | Isprites | null>(null);
 const selectedColor = ref();
+const transformHandles: PIXI.Graphics[] = [];
 
 function openModal(item: Ishapes | Isprites) {
     selectedItem.value = item;
@@ -228,6 +229,7 @@ function makeTransformCont(sprite: PIXI.Sprite){
     handle.cursor = 'crosshair';
 
     container.addChild(handle);
+    transformHandles.push(handle);
 
     return { container, sprite, handle };
 }
@@ -317,10 +319,31 @@ function onDragEnd() {
     dragTarget = null;
 }
 
+function saveCanvasToImage() {
+    transformHandles.forEach(h => h.visible = false);
+    
+    // Force a render so visibility changes apply
+    app.renderer.render(app.stage);
+
+    // Extract as a canvas
+    const canvas = app.renderer.extract.canvas(app.stage) as HTMLCanvasElement;
+
+    // Convert to image and download
+    const link = document.createElement('a');
+    link.download = 'my-design.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+}
+
 </script>
 
 <template>
-    <div ref="pixiContainer"></div>
+
+    <div class="col-md-10">
+        <Button :icon="'-floppy-fill'" @click="saveCanvasToImage()"></Button>
+    </div>
+
+    <div class="pixi-container col-md-10" ref="pixiContainer"></div>
 
     <div class="col-md-10">
 

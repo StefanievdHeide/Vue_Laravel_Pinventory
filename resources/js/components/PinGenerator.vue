@@ -13,6 +13,7 @@ const selectedColor = ref();
 
 function openModal(item: Ishapes | Isprites) {
     selectedItem.value = item;
+    selectedColor.value = '#000000';
     isModalVisible.value = true;
 }
 
@@ -236,6 +237,8 @@ function addShapes() {
     if (!selectedItem.value) return;
 
     if('create' in selectedItem.value) {
+
+        console.log(selectedColor);
         const graphic = selectedItem.value.create().fill(selectedColor.value);
         const shape = graphicToSprite(graphic);
 
@@ -266,17 +269,23 @@ function addShapes() {
         sprite.scale.set(0.2);
         // Convert hex code colour to number string to change tint
         sprite.tint = parseInt(selectedColor.value.replace('#', ''), 16);
-        sprite.eventMode = 'static';
-        sprite.cursor = 'pointer';
-        sprite.on('pointerdown', onDragStart, sprite);
+        const { container, handle } = makeTransformCont(sprite);
 
-        // resizableShape(sprite);
-
-        sprite.position.set(
+        container.position.set(
             app.renderer.width / 2,
             app.renderer.height / 2
         );
-        app.stage.addChild(sprite);
+
+        sprite.eventMode = 'static';
+        sprite.cursor = 'pointer';
+
+        sprite.on('pointerdown', function(e) {
+            onDragStart.call(container, e);
+        });
+        resizableShape(container, handle);
+        rotatable(container, handle);
+
+        app.stage.addChild(container);
     }
 
     closeModal();

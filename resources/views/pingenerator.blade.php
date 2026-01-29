@@ -5,8 +5,8 @@
         <x-divider text="Pin Generator" class="m-1" />
         <div class="row justify-content-center">
             <div class="d-flex flex-wrap justify-content-center">
-                <div class="pixi-container col-md-4">
-                    <pixijs></pixijs>
+                <div class="col-md-8">
+                    <pin-generator></pin-generator>
                 </div>
             </div>
         </div>

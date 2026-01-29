@@ -103,7 +103,7 @@ body {
     
     &__img {
         border-radius: 25px 25px 0px 0px;
-        width: 250 px;
+        width: 250px;
         height: 250px;
     }
 
@@ -171,10 +171,12 @@ body {
 }
 
 .pixi-container {
-    margin: 0 auto;
-    padding: 20px;
-    position: relative;
-    overflow: hidden;
+    margin: 0 auto; /* Center the container */
+    position: relative; /* Ensure it can hold the canvas */
+    overflow: hidden; /* Prevent any content from spilling over */
+
+    width: 500px;
+    height: 500px;
 }
 
 .pinboard {

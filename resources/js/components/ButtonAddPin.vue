@@ -10,6 +10,7 @@
   import { uploadImageToCloudinary } from '../uploadimage';
   import { collection, addDoc } from 'firebase/firestore'
   import { db, storage } from '../firebaseconfig'
+import Button from './Button.vue';
 
   const isModalVisible = ref(false);
 
@@ -101,9 +102,10 @@
 <template>
 
   <!-- Button -->
-  <button class="col-md-3 buttonAdd" @click="openModal">
-      <i class="icon__primary bi bi-plus display-2"></i>
-  </button>
+  <Button
+    :icon="'-plus display-2'"
+    @click="openModal"
+  />
 
   <!-- Modal -->
 

@@ -47,4 +47,3 @@ import Pin from './pin.vue';
 @use '../../css/app.scss';
 
 </style>
-

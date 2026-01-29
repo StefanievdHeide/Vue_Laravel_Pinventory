@@ -1,7 +1,7 @@
 <script setup lang="ts">
     import { computed, ref } from 'vue';
     import Modal from './Modal.vue';
-    import Pinboard from './Pinboard.vue';
+    import Pinboards from './Pinboards.vue';
 
   const isModalVisible = ref(false);
 

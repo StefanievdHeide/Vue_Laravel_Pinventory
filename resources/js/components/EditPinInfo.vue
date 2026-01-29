@@ -4,14 +4,16 @@
 
     import InputField from './InputField.vue';
     import type { Igenres } from '../interfaces';
-    import type { Iinputarray } from '../interfaces';
     import MultipleSelector from './MultipleSelector.vue';
     import FileInput from './FileInput.vue';
 
     import { uploadImageToCloudinary } from '../uploadimage';
     
-    import { getFirestore, collection, getDocs } from 'firebase/firestore';
+    import { collection, getDocs, getFirestore, doc, deleteField, setDoc } from 'firebase/firestore'
+    import { db, storage } from '../firebaseconfig'
     import app from "../firebaseconfig.js";
+
+    const database = getFirestore(app);
 
     const props = defineProps<{
         isVisible: boolean,
@@ -21,14 +23,14 @@
     const localPin = ref<any>(null);
 
     watch(
-    () => props.selectedPin,
-    (newVal) => {
-        if (newVal) {
-        // Deep clone so edits don't mutate the original!
-        localPin.value = JSON.parse(JSON.stringify(newVal));
-        }
-    },
-    { immediate: true }
+        () => props.selectedPin,
+            (newVal) => {
+                if (newVal) {
+                // Deep clone so edits don't mutate the original!
+                localPin.value = JSON.parse(JSON.stringify(newVal));
+                }
+            },
+            { immediate: true }
     );
 
     const genreArray = ref<Igenres[]>([
@@ -61,18 +63,33 @@
         console.log(localPin.value)
     }
 
-    function saveUpdate () {
-        console.log(localPin.value);
+    async function saveUpdate () {
 
-        const saveData = {
+        const dataID = localPin.value.id;
+
+        const updatedSaveData: Record<string, any> = {
             Title: localPin.value.Title,
             Description: localPin.value.Description,
             genre: localPin.value.genre,
             imageUrl: localPin.value.imageUrl, 
-            imageName: selectedImage.value?.name, 
         }
 
-        console.log(saveData);
+        if (localPin.value.genre === 'Video Game') {
+            updatedSaveData['Video Game'] = localPin.value['Video Game'];
+            updatedSaveData['Band/Artist'] = deleteField();
+        }
+
+        if (localPin.value.genre === 'Music') {
+            updatedSaveData['Band/Artist'] = localPin.value['Band/Artist'];
+            updatedSaveData['Video Game'] = deleteField();
+        }
+
+        const pinRef = doc(db, 'pins', dataID);
+
+        await setDoc(doc(db, 'pins', dataID), updatedSaveData, { merge: true });
+
+        closeModal()
+
     }
 
 
@@ -93,24 +110,18 @@
 
                 <FileInput @image-selected="handleImageSelected" @image-url="handleImageCreation"/>
 
-                <div v-for="(x, index) in (localPin as Record<string, any>)" :key="index">
-                    <div v-if="index === 'Title'">
-                        <InputField v-model="localPin.Title"  :options="[{label: index, value: localPin.Title}]"/>
-                    </div>
-                    <div v-if="index === 'Description'">
-                        <InputField v-model="localPin.Description"  :options="[{label: index, value: localPin.Title}]"/>
-                    </div>
-                   
-                    <MultipleSelector v-if="index === 'Description'" v-model="localPin.genre" :genres="genreArray"/>
+                <InputField v-model="localPin.Title"  :options="[{label: 'Title', value: localPin.Title}]"/>
 
-                </div>
-                
+                <InputField v-model="localPin.Description"  :options="[{label: 'Description', value: localPin.Title}]"/>
+
+                <MultipleSelector v-model="localPin.genre" :genres="genreArray"/>
+
                 <div v-if="localPin.genre === 'Video Game' " class="text-center mb-3">
                     <InputField v-model="localPin['Video Game']"  :options="[{label: 'Video Game', value: localPin['Video Game']}]"/>
                 </div>
 
                 <div v-if="localPin.genre === 'Music' " class="text-center mb-3">
-                    <InputField v-model="localPin['Band/Artist']"  :options="[{label: 'Band/Artist', value: localPin['Band/Artist']}]"/>
+                    <InputField v-model="localPin['Band/Artist']"  :options="[{label: 'Band/Artist', value: localPin['Band/Artist']}]"/>               
                 </div>
 
             </div>

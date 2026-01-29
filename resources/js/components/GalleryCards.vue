@@ -84,8 +84,8 @@
         </template>
 
         <template #footer>
-        <button @click="openEdit">Edit</button>
-        <button @click="closeModal">Close</button>
+            <button @click="openEdit">Edit</button>
+            <button @click="closeModal">Close</button>
         </template>
     </Modal>
 

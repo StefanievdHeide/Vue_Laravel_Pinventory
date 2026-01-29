@@ -6,9 +6,9 @@ defineProps({
         type: String,
         default: null,
     },
-    class: {
+    size: {
         type: String,
-        default: ' ',
+        default: 'primary',
     },
     imageIcon: {
         type: String,
@@ -20,7 +20,7 @@ defineProps({
 
 <template>
   
-    <button class="col-md-2 buttonAdd">
+    <button :class="['col-md-2', 'buttonAdd', `buttonAdd__${size}`]">
         <i v-if="icon" :class="['icon__primary ', `bi bi${icon}`, 'display-2' ]"></i>
         <img v-if="imageIcon" :src="imageIcon" alt="" class="col-md-2 border border-warning"/>
     </button>

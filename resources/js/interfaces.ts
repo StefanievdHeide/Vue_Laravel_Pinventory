@@ -24,8 +24,6 @@ export interface Isprites {
     path: string;
 }
 
-
-
 export interface Ibgshape {
     layers: Array<() => Graphics>;
 }

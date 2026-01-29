@@ -11,15 +11,25 @@ const isModalVisible = ref(false);
 const selectedItem = ref<Ishapes | Isprites | null>(null);
 const selectedColor = ref();
 const transformHandles: PIXI.Graphics[] = [];
+const modalMode = ref<'color' | 'save'>('color');
+const designName = ref('');
 
-function openModal(item: Ishapes | Isprites) {
+function openColourModal(item: Ishapes | Isprites) {
     selectedItem.value = item;
     selectedColor.value = '#000000';
+    modalMode.value = 'color';
+    isModalVisible.value = true;
+}
+
+function openSaveModal() {
+    designName.value = '';
+    modalMode.value = 'save';
     isModalVisible.value = true;
 }
 
 function closeModal() {
     isModalVisible.value = false;
+    selectedItem.value = null;
 }
 
 // Function to create shapes with sharp corners such as octagon, square etc.
@@ -293,6 +303,10 @@ function addShapes() {
     closeModal();
 }
 
+function cleanStage() {
+    app.stage.removeChildren();
+}
+
 let dragTarget: PIXI.Container | null= null;
 let dragOffset = new PIXI.Point();
 
@@ -319,20 +333,43 @@ function onDragEnd() {
     dragTarget = null;
 }
 
-function saveCanvasToImage() {
-    transformHandles.forEach(h => h.visible = false);
+function hideHandles(hidden: boolean) {
+    transformHandles.forEach(h => h.visible = !hidden);
+}
+
+function saveDesign() {
+    saveCanvasToImage(designName.value);
+    closeModal();
+}
+
+function saveCanvasToImage(name: string) {
+    hideHandles(true);
     
     // Force a render so visibility changes apply
     app.renderer.render(app.stage);
 
+    const texture = PIXI.RenderTexture.create({
+        width: app.screen.width,
+        height: app.screen.height,
+        resolution: app.renderer.resolution,
+    });
+
+    app.renderer.render({
+        container: app.stage,
+        target: texture,
+    });
+
     // Extract as a canvas
-    const canvas = app.renderer.extract.canvas(app.stage) as HTMLCanvasElement;
+    const canvas = app.renderer.extract.canvas(texture) as HTMLCanvasElement;
 
     // Convert to image and download
     const link = document.createElement('a');
-    link.download = 'my-design.png';
+    link.download = name;
     link.href = canvas.toDataURL('image/png');
     link.click();
+
+    texture.destroy(true);
+    hideHandles(false);
 }
 
 </script>
@@ -340,10 +377,12 @@ function saveCanvasToImage() {
 <template>
 
     <div class="col-md-10">
-        <Button :icon="'-floppy-fill'" @click="saveCanvasToImage()"></Button>
+        <Button :icon="'-floppy-fill'" :size="'secondary'" @click="openSaveModal()"></Button>
+
+        <Button :icon="'-eraser'" :size="'secondary'" @click="cleanStage()"></Button>
     </div>
 
-    <div class="pixi-container col-md-10" ref="pixiContainer"></div>
+    <div class="pixi-container col-md-8" ref="pixiContainer"></div>
 
     <div class="col-md-10">
 
@@ -351,29 +390,59 @@ function saveCanvasToImage() {
             v-for="shape in shapeDB"
             :key="shape.id"
             :icon="`-${shape.id}-fill`"
-            @click="openModal(shape)"
+            :size="'secondary'" 
+            @click="openColourModal(shape)"
         />
 
         <Button
             v-for="sprite in webpDB"
             :key="sprite.id"
             :image-icon="sprite.path"
-            @click="openModal(sprite)"
+            :size="'secondary'" 
+            @click="openColourModal(sprite)"
         />
         
     </div>
 
     <Modal :isVisible="isModalVisible">
         <template #header>
-            <h2 class="text-center">Pick a colour!</h2>
+            <h2 class="text-center">
+                {{ modalMode === 'color' ? 'Pick a colour!' :  'Name your pin!'}}
+                </h2>
         </template>
 
         <template #body>
-            <input type="color" v-model="selectedColor" class="d-flex flex-wrap justify-content-center">
+            <input 
+                v-if="modalMode === 'color'"
+                type="color" 
+                v-model="selectedColor" 
+                class="d-flex flex-wrap justify-content-center"
+            />
+
+            <input
+                v-else
+                type="text"
+                v-model="designName"
+                placeholder="Enter a design name"
+                class="form-control"
+            />
+
+
         </template>
 
         <template #footer>
-            <button @click="addShapes()">Add</button>
+            <button 
+                v-if="modalMode === 'color'" 
+                @click="addShapes()">
+            Add
+            </button>
+
+            <button
+                v-else
+                @click="saveDesign()">
+                Save
+            </button>
+
             <button @click="closeModal">Close</button>
         </template>
   </Modal>

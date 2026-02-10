@@ -1,7 +1,7 @@
 <script setup lang="ts">
-    import { onMounted, ref } from 'vue';
+    import { onMounted, onUnmounted, ref } from 'vue';
     import Modal from './Modal.vue';
-    import { getFirestore, collection, getDocs } from 'firebase/firestore';
+    import { getFirestore, collection, onSnapshot } from 'firebase/firestore';
     import app from "../firebaseconfig.js";
     import EditPinInfo from './EditPinInfo.vue';
 
@@ -27,15 +27,14 @@
     function closeEdit() {
         isEditMode.value = false;
     }
+    let unsubscribe: (() => void) | null = null
 
-
-    // Load the data from the database, spread out the rest of the data in an object and sets it as the value of the pins array
-    async function loadPins() {
-        const dbData = await getDocs(collection(db, 'pins'));
-        pins.value = dbData.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    function loadingPins() {
+        unsubscribe = onSnapshot(collection(db, 'pins'), (snapshot) => {
+            pins.value = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data()}))
+        })
     }
-
-    onMounted(loadPins);
+    onMounted(loadingPins);
 
     function closeModal() {
         isModalVisible.value = false;
@@ -84,8 +83,8 @@
         </template>
 
         <template #footer>
-        <button @click="openEdit">Edit</button>
-        <button @click="closeModal">Close</button>
+            <button @click="openEdit">Edit</button>
+            <button @click="closeModal">Close</button>
         </template>
     </Modal>
 

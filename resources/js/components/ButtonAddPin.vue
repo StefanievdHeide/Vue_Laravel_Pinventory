@@ -10,6 +10,7 @@
   import { uploadImageToCloudinary } from '../uploadimage';
   import { collection, addDoc } from 'firebase/firestore'
   import { db, storage } from '../firebaseconfig'
+  import Button from './Button.vue';
 
   const isModalVisible = ref(false);
 
@@ -51,7 +52,7 @@
       if (x.label === 'Video Game' && selectedGenre.value !== 'Video Game') return false
       return true
     })
-  })
+  });
 
   const handleImageSelected = (file: File) => {
     selectedImage.value = file;
@@ -75,13 +76,12 @@
     console.log(saveInputs);
   
     // Save data in Firestore
-    // await addDoc(collection(db, "pins"), {
-    //     ...saveInputs,            // Title and Description
-    //     genre: selectedGenre.value,
-    //     imageUrl: imageUrl, 
-    //     imageName: selectedImage.value?.name,     
-    //     createdAt: new Date()
-    // });
+    await addDoc(collection(db, "pins"), {
+        ...saveInputs,            // Title and Description
+        genre: selectedGenre.value,
+        imageUrl: imageUrl,     
+        createdAt: new Date()
+    });
   }
 
   function saveButton() {
@@ -93,17 +93,8 @@
       return acc
     }, {} as Record<string, string>)
 
-    const saveData = {
-      inputs: saveInputs,
-      genre: selectedGenre.value,
-      rawImg: selectedImage.value,
-      imgName: selectedImage.value?.name
-    }
-
-    console.log(saveData)
-    console.log(saveData.inputs)
-
     savePin(saveInputs);
+    closeModal();
     
   }
 
@@ -112,9 +103,10 @@
 <template>
 
   <!-- Button -->
-  <button class="col-md-3 buttonAdd" @click="openModal">
-      <i class="icon__primary bi bi-plus display-2"></i>
-  </button>
+  <Button
+    :icon="'-plus display-2'"
+    @click="openModal"
+  />
 
   <!-- Modal -->
 

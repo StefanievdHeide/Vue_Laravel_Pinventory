@@ -1,6 +1,5 @@
 <script setup lang="ts">
 
-import { defineProps, defineEmits } from 'vue';
     import type { Iinputarray } from '../interfaces';
 
     const { modelValue, options } = defineProps<{
@@ -17,7 +16,6 @@ import { defineProps, defineEmits } from 'vue';
         emit('update:modelValue', value);
     }
 
-
 </script>
 
 <template>
@@ -30,6 +28,7 @@ import { defineProps, defineEmits } from 'vue';
         @input="updateInputfield">
         <label :for="`${item.label}-${index}`">{{ item.label }}</label>
     </div>
+    
 </template>
 
 <style scoped lang="scss">

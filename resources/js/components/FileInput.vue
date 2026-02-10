@@ -27,7 +27,7 @@ const onFileChange = (event: Event) => {
 <template>
   
     <div class="mb-3">
-      <input 
+      <input
           class="form-control" 
           type="file" 
           id="formFile"

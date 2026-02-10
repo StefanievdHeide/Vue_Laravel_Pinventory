@@ -34,6 +34,7 @@
             pins.value = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data()}))
         })
     }
+    
     onMounted(loadingPins);
 
     function closeModal() {

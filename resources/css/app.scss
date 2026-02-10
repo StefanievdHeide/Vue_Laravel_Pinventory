@@ -15,6 +15,10 @@ body {
     background-color: base.$Black;
 }
 
+p {
+    color: base.$Gray;
+}
+
 .main {
     margin-left: 200px;
 }
@@ -79,13 +83,14 @@ body {
     font-size: 18px;
     display: flex;
     align-items: center;
-    color: base.$BlackLight;
+    color: base.$Gray;
 
     &::before, &::after {
         flex: 1;
         content: '';
         padding: 1px;
-        background-color: base.$BlackLightHover;
+        background-color: base.$Gray;
+        opacity: 0.7;
         margin: 5px;
         border-radius: 5px;
     }

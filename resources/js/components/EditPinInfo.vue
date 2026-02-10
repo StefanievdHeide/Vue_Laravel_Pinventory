@@ -26,7 +26,6 @@
         () => props.selectedPin,
             (newVal) => {
                 if (newVal) {
-                // Deep clone so edits don't mutate the original!
                 localPin.value = JSON.parse(JSON.stringify(newVal));
                 }
             },
@@ -60,7 +59,6 @@
 
     function closeModal() {
         emit("close");
-        console.log(localPin.value)
     }
 
     async function saveUpdate () {
@@ -91,7 +89,6 @@
         closeModal()
 
     }
-
 
 
 </script>

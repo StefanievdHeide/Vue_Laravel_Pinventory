@@ -91,6 +91,7 @@ function triangle(radius: number): PIXI.Graphics {
   return g;
 }
 
+// Object of shapes to be called later and turned into sprites
 const shapeDB: Ishapes[] = [
     {
         id: 'circle',
@@ -118,6 +119,7 @@ const shapeDB: Ishapes[] = [
     }
 ];
 
+// Objact for holding the paths of the webp files to use later as sprites
 const webpDB: Isprites[] = [
     { 
         id: 'shield', 
@@ -163,6 +165,7 @@ onMounted(async () => {
     pixiContainer.value.appendChild(app.canvas);
 });
 
+// Function to turn PIXI.Graphics into a sprite
 function graphicToSprite(graphic: PIXI.Graphics) {
     const texture = app.renderer.generateTexture(graphic);
     const sprite = new PIXI.Sprite(texture);
@@ -173,6 +176,7 @@ function graphicToSprite(graphic: PIXI.Graphics) {
     return sprite;
 }
 
+// Function for resizing the shape on the PIXI canvas based on scroll wheel 
 function resizableShape(container: PIXI.Container, handle: PIXI.Graphics) {
     container.eventMode = 'static';
 
@@ -188,6 +192,7 @@ function resizableShape(container: PIXI.Container, handle: PIXI.Graphics) {
     });
 }
 
+// Function to rotate the shape on the PIXI canvas based on the pointer
 function rotatable(container: PIXI.Container, handle: PIXI.Graphics) {
     
     let rotating = false;
@@ -211,7 +216,6 @@ function rotatable(container: PIXI.Container, handle: PIXI.Graphics) {
         const pos = container.getGlobalPosition();
 
         const angle = Math.atan2(e.global.y - pos.y, e.global.x - pos.x);
-
 
         container.rotation = startRotation + (angle - startAngle);
     });
@@ -244,7 +248,7 @@ function makeTransformCont(sprite: PIXI.Sprite){
     return { container, sprite, handle };
 }
 
-
+// Function to add the shapes into their own container onto the PIXI canvas
 function addShapes() {
     if (!selectedItem.value) return;
 
@@ -359,7 +363,7 @@ function saveCanvasToImage(name: string) {
         target: texture,
     });
 
-    // Extract as a canvas
+    // Extract from the PIXI app canvas as a canvas
     const canvas = app.renderer.extract.canvas(texture) as HTMLCanvasElement;
 
     // Convert to image and download

@@ -1,7 +1,7 @@
 <script setup lang="ts">
     import { onMounted, onUnmounted, ref } from 'vue';
     import Modal from './Modal.vue';
-    import { getFirestore, collection, onSnapshot } from 'firebase/firestore';
+    import { getFirestore, collection, onSnapshot, doc, deleteDoc } from 'firebase/firestore';
     import app from "../firebaseconfig.js";
     import EditPinInfo from './EditPinInfo.vue';
 
@@ -39,6 +39,13 @@
 
     function closeModal() {
         isModalVisible.value = false;
+    }
+
+    async function deletePin() {
+        const pinID = selectedPin.value.id;
+
+        await deleteDoc(doc(db, "pins", pinID));
+        closeModal();
     }
 
 </script>
@@ -85,6 +92,7 @@
 
         <template #footer>
             <button @click="openEdit">Edit</button>
+            <button @click="deletePin">Delete</button>
             <button @click="closeModal">Close</button>
         </template>
     </Modal>

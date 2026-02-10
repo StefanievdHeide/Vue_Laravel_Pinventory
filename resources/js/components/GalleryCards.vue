@@ -27,6 +27,7 @@
     function closeEdit() {
         isEditMode.value = false;
     }
+    
     let unsubscribe: (() => void) | null = null
 
     function loadingPins() {
@@ -34,6 +35,7 @@
             pins.value = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data()}))
         })
     }
+    
     onMounted(loadingPins);
 
     function closeModal() {

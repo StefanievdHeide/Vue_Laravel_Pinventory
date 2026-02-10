@@ -22,8 +22,6 @@
       <i class="icon__primary bi bi-plus display-2"></i>
   </button>
 
-  
-
   <!-- Modal -->
 
   <Modal :isVisible="isModalVisible">

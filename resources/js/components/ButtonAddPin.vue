@@ -10,7 +10,7 @@
   import { uploadImageToCloudinary } from '../uploadimage';
   import { collection, addDoc } from 'firebase/firestore'
   import { db, storage } from '../firebaseconfig'
-import Button from './Button.vue';
+  import Button from './Button.vue';
 
   const isModalVisible = ref(false);
 
@@ -52,7 +52,7 @@ import Button from './Button.vue';
       if (x.label === 'Video Game' && selectedGenre.value !== 'Video Game') return false
       return true
     })
-  })
+  });
 
   const handleImageSelected = (file: File) => {
     selectedImage.value = file;
@@ -76,12 +76,12 @@ import Button from './Button.vue';
     console.log(saveInputs);
   
     // Save data in Firestore
-    // await addDoc(collection(db, "pins"), {
-    //     ...saveInputs,            // Title and Description
-    //     genre: selectedGenre.value,
-    //     imageUrl: imageUrl,     
-    //     createdAt: new Date()
-    // });
+    await addDoc(collection(db, "pins"), {
+        ...saveInputs,            // Title and Description
+        genre: selectedGenre.value,
+        imageUrl: imageUrl,     
+        createdAt: new Date()
+    });
   }
 
   function saveButton() {
@@ -94,6 +94,7 @@ import Button from './Button.vue';
     }, {} as Record<string, string>)
 
     savePin(saveInputs);
+    closeModal();
     
   }
 

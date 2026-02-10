@@ -20,9 +20,6 @@ const onFileChange = (event: Event) => {
     const imageURL = URL.createObjectURL(file)
     emit('image-url', imageURL)
   }
-
-  // console.log(input);
-  // console.log(file);
 };
 
 </script>
@@ -30,13 +27,12 @@ const onFileChange = (event: Event) => {
 <template>
   
     <div class="mb-3">
-        <!-- <label for="formFile" class="form-label">Add an image</label> -->
-        <input 
-        class="form-control" 
-        type="file" 
-        id="formFile"
-        @change="onFileChange"
-        >
+      <input 
+          class="form-control" 
+          type="file" 
+          id="formFile"
+          @change="onFileChange"
+      >
     </div>
 
 </template>

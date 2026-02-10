@@ -27,7 +27,6 @@
     function closeEdit() {
         isEditMode.value = false;
     }
-    
     let unsubscribe: (() => void) | null = null
 
     function loadingPins() {

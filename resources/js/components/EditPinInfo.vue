@@ -89,6 +89,8 @@
         closeModal()
 
     }
+
+
 </script>
 
 <template>

@@ -234,7 +234,7 @@ function makeTransformCont(sprite: PIXI.Sprite){
     sprite.position.set(0, 0);
     sprite.anchor.set(0.5);
 
-    app.stage.addChild(container);
+    //app.stage.addChild(container);
 
     const handle = new PIXI.Graphics().circle(0, -150, 8).fill('#00A8FF');
     // handle.scale.set(1/ container.scale.x);
@@ -253,8 +253,6 @@ function addShapes() {
     if (!selectedItem.value) return;
 
     if('create' in selectedItem.value) {
-
-        console.log(selectedColor);
         const graphic = selectedItem.value.create().fill(selectedColor.value);
         const shape = graphicToSprite(graphic);
 
@@ -272,6 +270,7 @@ function addShapes() {
 
         shape.on('pointerdown', function(e) {
             onDragStart.call(container, e);
+            getLayer.call(container, e);
         });
         resizableShape(container, handle);
         rotatable(container, handle);
@@ -297,6 +296,7 @@ function addShapes() {
 
         sprite.on('pointerdown', function(e) {
             onDragStart.call(container, e);
+            getLayer.call(container, e);
         });
         resizableShape(container, handle);
         rotatable(container, handle);
@@ -309,6 +309,26 @@ function addShapes() {
 
 function cleanStage() {
     app.stage.removeChildren();
+}
+
+let selectedContainer: PIXI.Container | null= null;
+
+function getLayer(this: PIXI.Container, e: PIXI.FederatedPointerEvent) {
+    selectedContainer = this;
+}
+
+function changeLayer(direction: 'up' | 'down') {
+    if (!selectedContainer) return;
+    const index = app.stage.getChildIndex(selectedContainer);
+
+    if (direction === 'up' && index < app.stage.children.length - 1) {
+        app.stage.setChildIndex(selectedContainer, index + 1);
+    }
+
+    if (direction === 'down' && index > 0 ) {
+        app.stage.setChildIndex(selectedContainer, index - 1);
+    }
+
 }
 
 let dragTarget: PIXI.Container | null= null;
@@ -384,6 +404,9 @@ function saveCanvasToImage(name: string) {
         <Button :icon="'-floppy-fill'" :size="'secondary'" @click="openSaveModal()"></Button>
 
         <Button :icon="'-eraser'" :size="'secondary'" @click="cleanStage()"></Button>
+
+        <Button :icon="'-dash'" :size="'secondary'" @click="changeLayer('down')"></Button>
+        <Button :icon="'-plus'" :size="'secondary'" @click="changeLayer('up')"></Button>
     </div>
 
     <div class="pixi-container col-md-8" ref="pixiContainer"></div>

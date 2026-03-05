@@ -131,15 +131,14 @@ p {
 .modal {
 
     &__mask {
+        z-index: 1;
         position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
+        inset: 0;
         background: rgba(0, 0, 0, 0.5);
     }
 
     &__wrapper {
+        z-index: 1;
         position: absolute;
         top: 50%;
         left: 50%;
@@ -245,8 +244,11 @@ p {
     border-radius: 5px;
     border: 2px base.$White;
     bottom: 0px;
-    overflow: hidden;
-    z-index: 1;
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    height: 180px;
+    z-index: 0;
     background-color: base.$BlackLight;
 }
 

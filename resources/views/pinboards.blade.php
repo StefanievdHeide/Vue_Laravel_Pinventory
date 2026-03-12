@@ -3,7 +3,7 @@
     <div class="col" id="app">
 
         <x-divider text="Create Pinboard" class="m-5" />
-            <button-add-board></button-add-board>
+            <button-add-board @createBoard="setBoardTitle"></button-add-board>
         <x-divider text="Pinboards" class="m-5" />
 
         <div class="row justify-content-center">

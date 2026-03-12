@@ -28,15 +28,17 @@ export interface Ibgshape {
     layers: Array<() => Graphics>;
 }
 
-export interface Irarities {
-    tier: string,
-    colours: string[],
-    chance: number
+export interface Ipin {
+    id: string
+    imageUrl: string
+    Title?: string
+    Description?: string
+    genre?: string
+    "Band/Artist"?: string
+    "Video Game"?: string
 }
 
-// export interface IuserInput {
-//     name: string;
-//     description: string;
-//     bandOrArtist: string;
-//     videoGame: string;
-// }
+export interface IBoardData {
+  boardTitle: string
+  pinsOnBoard: Ipin[]
+}

@@ -22,9 +22,6 @@ import { IBoardData } from '../interfaces';
     if (!boardName.value.trim()) return
     createdTitle.value = boardName.value
     boardName.value = ''
-    const emit = defineEmits<{
-      (e: "createBoard", title: string): void
-    }>()
     showBoard.value = true 
     closeModal()
   }
@@ -34,7 +31,9 @@ import { IBoardData } from '../interfaces';
     showBoard.value = false  // hide component
   }
 
-  
+  const emit = defineEmits<{
+    (e: "createBoard", title: string): void
+  }>()
 
 </script>
 

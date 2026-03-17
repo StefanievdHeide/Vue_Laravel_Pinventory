@@ -1,9 +1,8 @@
 <script setup lang="ts">
   import { computed, ref } from 'vue';
   import Modal from './Modal.vue';
-  import Pinboards from './Pinboards.vue';
   import CreatePinboard from './CreatePinboard.vue';
-import { IBoardData } from '../interfaces';
+  import { IBoardData } from '../interfaces';
 
   const isModalVisible = ref(false);
   const boardName = ref('')
@@ -29,6 +28,10 @@ import { IBoardData } from '../interfaces';
   function onSavedBoard(data: IBoardData) {
     console.log('Board saved!', data)
     showBoard.value = false  // hide component
+  }
+
+  function closeBoard() {
+    showBoard.value = false // hide component
   }
 
   const emit = defineEmits<{
@@ -58,7 +61,6 @@ import { IBoardData } from '../interfaces';
         placeholder="Enter a title"
         class="form-control"
       />
-        
     </template>
 
     <template #footer>
@@ -67,7 +69,7 @@ import { IBoardData } from '../interfaces';
     </template>
   </Modal>
 
-  <CreatePinboard v-if="showBoard" :title="createdTitle" @savedBoard="onSavedBoard"/>
+  <CreatePinboard v-if="showBoard" :title="createdTitle" @savedBoard="onSavedBoard" @closeCreate="closeBoard"/>
 
 </template>
 

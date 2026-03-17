@@ -32,6 +32,8 @@
     function loadingPins() {
         unsubscribe = onSnapshot(collection(db, 'pins'), (snapshot) => {
             pins.value = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data()}))
+
+            console.log(pins)
         })
     }
     

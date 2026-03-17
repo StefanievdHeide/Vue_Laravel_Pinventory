@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, onMounted } from 'vue';
+import { ref, onMounted } from 'vue';
 import { getFirestore, collection, onSnapshot, doc, addDoc } from 'firebase/firestore';
 import app from "../firebaseconfig.js";
 import Pin from './pin.vue';
@@ -11,7 +11,10 @@ const props = defineProps<{
   title: string
 }>()
 
-const emit = defineEmits<{ (e: 'savedBoard', data: IBoardData): void }>()
+const emit = defineEmits<{ 
+    (e: 'savedBoard', data: IBoardData): void 
+    (e: 'closeCreate'): void
+}>()
 
 const db = getFirestore(app);
 let unsubscribe: (() => void) | null = null
@@ -63,7 +66,6 @@ function dropToPool() {
         boardPins.value = boardPins.value.filter(
             p => p.id !== draggedPin.value.id
         )
-
     }
 
     draggedPin.value = null
@@ -80,6 +82,10 @@ function getData() {
     emit('savedBoard', saveData)
 }
 
+function closePBCreation() {
+    emit('closeCreate');
+}
+
 async function saveBoard(saveData: IBoardData) {
 
     if (!saveData) {
@@ -88,18 +94,20 @@ async function saveBoard(saveData: IBoardData) {
     }
 
     console.log(saveData)
-    boardPins.value = [] 
-  
+    
     // Save data in Firestore
-    // await addDoc(collection(db, "boards"), {
-    //     saveData
-    // });
+    await addDoc(collection(db, "boards"), {
+        boardTitle: props.title,
+        pinsOnBoard: boardPins.value.map(pin => ({ ...pin }))
+    });
+
+    boardPins.value = [] 
   }
 
 </script>
 
 <template>
-    <div class="row">
+    <div class="row d-flex align-items-center">
 
         <div class="col-md-10 d-flex justify-content-center">
 
@@ -117,8 +125,9 @@ async function saveBoard(saveData: IBoardData) {
 
         </div>
     
-        <div class="col-md-2 d-flex justify-content-center">
+        <div class="col-md-2 d-flex justify-content-around flex-column">
             <Button :icon="'-floppy-fill'" :size="'secondary'" @click="getData"></Button>
+            <Button :icon="'-x'" :size="'secondary'" @click="closePBCreation"></Button>
         </div>
     </div>
 
@@ -160,14 +169,14 @@ async function saveBoard(saveData: IBoardData) {
         @dragover.prevent
     >
 
-    <Pin
-        v-for="pin in pins"
-        :key="pin.id"
-        :ImgSrc="pin.imageUrl"
-        draggable="true"
-        @dragstart="startDrag(pin)"
+        <Pin
+            v-for="pin in pins"
+            :key="pin.id"
+            :ImgSrc="pin.imageUrl"
+            draggable="true"
+            @dragstart="startDrag(pin)"
         />
-  </div>
+    </div>
 
 
 </template>

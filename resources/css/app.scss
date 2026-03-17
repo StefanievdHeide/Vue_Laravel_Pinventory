@@ -194,7 +194,6 @@ p {
     border: 2px solid base.$White;
     float: left;
     width: 75%;
-    cursor: pointer;
     box-shadow: 0 4px 8px 5px rgba(0, 0, 0, 0.2), 0 6px 20px 2px rgba(0, 0, 0, 0.19);
     
     &__content {
@@ -203,8 +202,7 @@ p {
         grid-template-rows: repeat(3, 1fr);
         gap: 10px;
         padding: 15px;
-
-        /* Optional but recommended */
+        cursor: pointer;
         min-height: 400px;
     }
 

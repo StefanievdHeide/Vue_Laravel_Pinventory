@@ -15,7 +15,7 @@
 
 <template>
 
-  <div :class="[`${Class}`, ` pin border border-primary`]">
+  <div :class="[`${Class}`, ` pin`]">
 
     <img class="pin__img" :src="ImgSrc">
 

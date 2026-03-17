@@ -22,7 +22,7 @@ const emit = defineEmits([
   </div>
 
   <div
-    class="dropField pinboard__content border border-warning"
+    class="dropField pinboard__content"
     @drop="emit('drop')"
     @dragover.prevent
   >

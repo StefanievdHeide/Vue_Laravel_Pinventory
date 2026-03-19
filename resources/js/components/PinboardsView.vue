@@ -1,14 +1,18 @@
 <script setup lang="ts">
-import { computed, ref, onMounted } from 'vue';
+import { ref, onMounted } from 'vue';
 import { getFirestore, collection, onSnapshot, doc, deleteDoc } from 'firebase/firestore';
 import app from "../firebaseconfig.js";
 import Pinboard from './Pinboard.vue';
+import Button from './Button.vue';
+import { IPinBoard } from '../interfaces.js';
 
 const db = getFirestore(app);
 
 const pinboards = ref<Array<any>>([]);
 const isModalVisible = ref(false);
 const selectedPin = ref<any>(null);
+const modalMode = ref<'checkpin' | 'deleteboard'>('checkpin');
+const selectedBoard = ref<IPinBoard | null>(null);
 
 let unsubscribe: (() => void) | null = null
 
@@ -22,11 +26,28 @@ onMounted(loadingPins);
 
 function openModal(pin: any) {
     selectedPin.value = pin;
+    modalMode.value = 'checkpin';
     isModalVisible.value = true;
 }
 
 function closeModal() {
     isModalVisible.value = false;
+}
+
+function deleteBoardModal(board: IPinBoard) {
+    selectedBoard.value = board;
+    modalMode.value = 'deleteboard';
+    isModalVisible.value = true;
+}
+
+
+async function deletePinBoard() {
+    if (!selectedBoard.value) return;
+
+    const boardID = selectedBoard.value.id;
+
+    await deleteDoc(doc(db, "boards", boardID));
+    closeModal();
 }
 
 </script>
@@ -44,6 +65,7 @@ function closeModal() {
         >
             <template #title>
                {{ board.boardTitle }}
+                <Button  :icon-size="'small'" :icon="'-x'" :size="'tiny'" :eclass="'text-end'" @click="deleteBoardModal(board)"></Button>
             </template>
         </Pinboard>
         
@@ -52,12 +74,12 @@ function closeModal() {
     <Modal :isVisible="isModalVisible">
     
         <template #header>
-            <h2 class="text-center">{{ selectedPin?.Title }}</h2>
+            <h2 class="text-center">{{ modalMode === 'checkpin' ? selectedPin?.Title :  'Delete Board?'}}</h2>
         </template>
 
         <template #body>
 
-            <div class="text-center mb-3">
+            <div v-if="modalMode === 'checkpin'" class="text-center mb-3">
             
                 <img :src="selectedPin.imageUrl" alt="Image preview" class="col-md-5 mb-3 rounded img-thumbnail"/>
             
@@ -74,10 +96,21 @@ function closeModal() {
                 </div>
 
             </div>
+            
+            <div v-if="modalMode === 'deleteboard'" class="text-center mb-3">
+                <p>Are you sure you want to delete: <br> {{ selectedBoard?.boardTitle }}</p>
+
+            </div>
         </template>
 
         <template #footer>
-            <button @click="closeModal">Close</button>
+            <button 
+                v-if="modalMode === 'deleteboard'" 
+                @click="deletePinBoard">
+                Delete
+            </button>
+
+            <button @click="closeModal">{{ modalMode === 'checkpin' ? 'Close' :  'Cancel' }}</button>
         </template>
     </Modal>
 

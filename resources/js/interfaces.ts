@@ -39,6 +39,12 @@ export interface Ipin {
 }
 
 export interface IBoardData {
-  boardTitle: string
-  pinsOnBoard: Ipin[]
+    boardTitle: string
+    pinsOnBoard: Ipin[]
+}
+
+export interface IPinBoard {
+    id: string
+    boardTitle: string
+    pinsOnBoard: Ipin[]
 }

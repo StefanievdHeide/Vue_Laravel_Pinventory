@@ -7,7 +7,7 @@
     },
     Class: {
       type: String,
-      default: null,
+      default: '',
     }
 });
 

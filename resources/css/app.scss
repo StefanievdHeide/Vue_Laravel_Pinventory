@@ -54,6 +54,10 @@ p {
 
     &__primary {
         color: base.$White;
+        
+        &--small {
+            font-size: 1.5rem;
+        }
     }
 
     &__image {
@@ -64,7 +68,7 @@ p {
 
 .buttonAdd {
     width: auto;
-    border-radius: 15px;
+    border-radius: 5px;
     border: 1.5px solid base.$White;
     background-color: base.$BlackLightHover;
     opacity: 0.7;
@@ -75,6 +79,10 @@ p {
 
     &__secondary {
         padding: 20px;
+    }
+
+    &__tiny {
+        padding: 5px;
     }
 
     &:hover {
@@ -190,7 +198,7 @@ p {
 .pinboard {
     background-color: base.$Black;
     margin: 15px;
-    border-radius: 25px;
+    border-radius: 10px;
     border: 2px solid base.$White;
     float: left;
     width: 75%;
@@ -217,7 +225,7 @@ p {
 .pin {
     background-color: base.$Black;
     margin: 15px;
-    border-radius: 25px;
+    border-radius: 10px;
     border: 2px solid base.$White;
     width: 100%;
     max-width: 152px;
@@ -225,13 +233,9 @@ p {
     box-shadow: 0 4px 8px 5px rgba(0, 0, 0, 0.2), 0 6px 20px 2px rgba(0, 0, 0, 0.19);
     
     &__img {
-        border-radius: 25px 25px 25px 25px;
+        border-radius: 10px;
         width: 150px;
         height: 150px;
-    }
-
-    &:active {
-        cursor: grabbing;
     }
 
 }

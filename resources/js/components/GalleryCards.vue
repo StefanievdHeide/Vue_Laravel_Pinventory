@@ -12,9 +12,11 @@
 
     const pins = ref<Array<any>>([]);
     const selectedPin = ref<any>(null);
+    const modalMode = ref<'checkpin' | 'deletepin'>('checkpin');
 
     function openModal(pin: any) {
         selectedPin.value = pin;
+        modalMode.value = 'checkpin'
         isModalVisible.value = true;
     }
 
@@ -32,8 +34,6 @@
     function loadingPins() {
         unsubscribe = onSnapshot(collection(db, 'pins'), (snapshot) => {
             pins.value = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data()}))
-
-            console.log(pins)
         })
     }
     
@@ -43,8 +43,14 @@
         isModalVisible.value = false;
     }
 
+    function deletePinModal() {
+        modalMode.value = 'deletepin'
+    }
+
     async function deletePin() {
         const pinID = selectedPin.value.id;
+
+        console.log(selectedPin);
 
         await deleteDoc(doc(db, "pins", pinID));
         closeModal();
@@ -68,12 +74,12 @@
     <Modal :isVisible="isModalVisible">
     
         <template #header>
-            <h2 class="text-center">{{ selectedPin?.Title }}</h2>
+            <h2 class="text-center">{{ modalMode === 'checkpin' ? selectedPin?.Title :  'Delete Pin?'}}</h2>
         </template>
 
         <template #body>
 
-            <div class="text-center mb-3">
+            <div v-if="modalMode === 'checkpin'" class="text-center mb-3">
             
                 <img :src="selectedPin.imageUrl" alt="Image preview" class="col-md-5 mb-3 rounded img-thumbnail"/>
             
@@ -90,12 +96,26 @@
                 </div>
 
             </div>
+
+            <div v-if="modalMode === 'deletepin'" class="text-center mb-3">
+                <p>Are you sure you want to delete: <br> {{ selectedPin?.Title }}</p>
+            </div>
+
         </template>
 
         <template #footer>
-            <button @click="openEdit">Edit</button>
-            <button @click="deletePin">Delete</button>
-            <button @click="closeModal">Close</button>
+            <button 
+                v-if="modalMode === 'checkpin'"  
+                @click="openEdit">Edit</button>
+            <button 
+                v-if="modalMode === 'checkpin'" 
+                @click="deletePinModal">Delete</button>
+            <button 
+                v-if="modalMode === 'deletepin'" 
+                @click="deletePin">
+                Delete
+            </button>
+            <button @click="closeModal">{{ modalMode === 'checkpin' ? 'Close' :  'Cancel' }}</button>
         </template>
     </Modal>
 

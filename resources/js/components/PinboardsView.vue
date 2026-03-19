@@ -99,7 +99,6 @@ async function deletePinBoard() {
             
             <div v-if="modalMode === 'deleteboard'" class="text-center mb-3">
                 <p>Are you sure you want to delete: <br> {{ selectedBoard?.boardTitle }}</p>
-
             </div>
         </template>
 

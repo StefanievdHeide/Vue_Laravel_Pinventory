@@ -128,6 +128,15 @@ const webpDB: Isprites[] = [
     {   id: 'spade', 
         path: '/assets/Pin_Sprites/Spade_Emblem_BO_White.webp' 
     },
+    {   id: 'handprint', 
+        path: '/assets/Pin_Sprites/Hand_Print_Emblem_BO_White.webp' 
+    },
+    {   id: 'pentagoninv', 
+        path: '/assets/Pin_Sprites/Inverted_Pentagon_Emblem_BO_White.webp' 
+    },
+    {   id: 'grin', 
+        path: '/assets/Pin_Sprites/Grin_Emblem_BO_White.webp' 
+    },
 ];
 
 const paths: string[] = [];
@@ -234,7 +243,7 @@ function makeTransformCont(sprite: PIXI.Sprite){
     sprite.position.set(0, 0);
     sprite.anchor.set(0.5);
 
-    app.stage.addChild(container);
+    //app.stage.addChild(container);
 
     const handle = new PIXI.Graphics().circle(0, -150, 8).fill('#00A8FF');
     // handle.scale.set(1/ container.scale.x);
@@ -253,8 +262,6 @@ function addShapes() {
     if (!selectedItem.value) return;
 
     if('create' in selectedItem.value) {
-
-        console.log(selectedColor);
         const graphic = selectedItem.value.create().fill(selectedColor.value);
         const shape = graphicToSprite(graphic);
 
@@ -272,6 +279,7 @@ function addShapes() {
 
         shape.on('pointerdown', function(e) {
             onDragStart.call(container, e);
+            getLayer.call(container, e);
         });
         resizableShape(container, handle);
         rotatable(container, handle);
@@ -297,6 +305,7 @@ function addShapes() {
 
         sprite.on('pointerdown', function(e) {
             onDragStart.call(container, e);
+            getLayer.call(container, e);
         });
         resizableShape(container, handle);
         rotatable(container, handle);
@@ -309,6 +318,26 @@ function addShapes() {
 
 function cleanStage() {
     app.stage.removeChildren();
+}
+
+let selectedContainer: PIXI.Container | null= null;
+
+function getLayer(this: PIXI.Container, e: PIXI.FederatedPointerEvent) {
+    selectedContainer = this;
+}
+
+function changeLayer(direction: 'up' | 'down') {
+    if (!selectedContainer) return;
+    const index = app.stage.getChildIndex(selectedContainer);
+
+    if (direction === 'up' && index < app.stage.children.length - 1) {
+        app.stage.setChildIndex(selectedContainer, index + 1);
+    }
+
+    if (direction === 'down' && index > 0 ) {
+        app.stage.setChildIndex(selectedContainer, index - 1);
+    }
+
 }
 
 let dragTarget: PIXI.Container | null= null;
@@ -380,32 +409,41 @@ function saveCanvasToImage(name: string) {
 
 <template>
 
-    <div class="col-md-10">
-        <Button :icon="'-floppy-fill'" :size="'secondary'" @click="openSaveModal()"></Button>
+    <div class="row justify-content-center">
+        <div class="col-md-8 d-flex justify-content-center">
+            <Button :icon="'-floppy-fill'" :size="'secondary'" @click="openSaveModal()"></Button>
 
-        <Button :icon="'-eraser'" :size="'secondary'" @click="cleanStage()"></Button>
+            <Button :icon="'-eraser'" :size="'secondary'" @click="cleanStage()"></Button>
+
+            <Button :icon="'-dash'" :size="'secondary'" @click="changeLayer('down')"></Button>
+            <Button :icon="'-plus'" :size="'secondary'" @click="changeLayer('up')"></Button>
+        </div>
     </div>
 
-    <div class="pixi-container col-md-8" ref="pixiContainer"></div>
+    <div class="row justify-content-center">
+        <div class="pixi-container col-md-4 my-4 d-flex justify-content-center" ref="pixiContainer"></div>
+    </div>
 
-    <div class="col-md-10">
+    <div class="row justify-content-center">
+        <div class="row row-cols-md-6 g-3 mb-4 justify-content-center">
+            <Button
+                v-for="shape in shapeDB"
+                :key="shape.id"
+                :icon="`-${shape.id}-fill`"
+                :size="'secondary'"
+                :margin="'mx-2'" 
+                @click="openColourModal(shape)"
+            />
 
-        <Button
-            v-for="shape in shapeDB"
-            :key="shape.id"
-            :icon="`-${shape.id}-fill`"
-            :size="'secondary'" 
-            @click="openColourModal(shape)"
-        />
-
-        <Button
-            v-for="sprite in webpDB"
-            :key="sprite.id"
-            :image-icon="sprite.path"
-            :size="'secondary'" 
-            @click="openColourModal(sprite)"
-        />
-        
+            <Button
+                v-for="sprite in webpDB"
+                :key="sprite.id"
+                :image-icon="sprite.path"
+                :size="'secondary'" 
+                :margin="'mx-2'" 
+                @click="openColourModal(sprite)"
+            />            
+        </div>
     </div>
 
     <Modal :isVisible="isModalVisible">
@@ -430,7 +468,6 @@ function saveCanvasToImage(name: string) {
                 placeholder="Enter a design name"
                 class="form-control"
             />
-
 
         </template>
 

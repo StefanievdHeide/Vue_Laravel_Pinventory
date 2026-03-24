@@ -1,9 +1,13 @@
 <script setup lang="ts">
-    import { computed, ref } from 'vue';
-    import Modal from './Modal.vue';
-    import Pinboards from './Pinboards.vue';
+  import { computed, ref } from 'vue';
+  import Modal from './Modal.vue';
+  import CreatePinboard from './CreatePinboard.vue';
+  import { IBoardData } from '../interfaces';
 
   const isModalVisible = ref(false);
+  const boardName = ref('')
+  const createdTitle = ref('')
+  const showBoard = ref(false)
 
   function openModal() {
     isModalVisible.value = true;
@@ -12,6 +16,27 @@
   function closeModal() {
     isModalVisible.value = false;
   }
+
+  function sendTitle() {
+    if (!boardName.value.trim()) return
+    createdTitle.value = boardName.value
+    boardName.value = ''
+    showBoard.value = true 
+    closeModal()
+  }
+
+  function onSavedBoard(data: IBoardData) {
+    console.log('Board saved!', data)
+    showBoard.value = false  // hide component
+  }
+
+  function closeBoard() {
+    showBoard.value = false // hide component
+  }
+
+  const emit = defineEmits<{
+    (e: "createBoard", title: string): void
+  }>()
 
 </script>
 
@@ -30,14 +55,21 @@
     </template>
 
     <template #body>
-        
+      <input
+        type="text"
+        v-model="boardName"
+        placeholder="Enter a title"
+        class="form-control"
+      />
     </template>
 
     <template #footer>
-      <button @click="">Save</button>
+      <button @click="sendTitle">Create</button>
       <button @click="closeModal">Close</button>
     </template>
   </Modal>
+
+  <CreatePinboard v-if="showBoard" :title="createdTitle" @savedBoard="onSavedBoard" @closeCreate="closeBoard"/>
 
 </template>
 

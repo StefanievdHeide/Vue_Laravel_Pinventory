@@ -8,7 +8,7 @@ import InputField from './components/InputField.vue';
 import GalleryCards from './components/GalleryCards.vue';
 import PinGenerator from './components/PinGenerator.vue';
 import ButtonAddBoard from './components/ButtonAddBoard.vue';
-import Pinboards from './components/Pinboards.vue';
+import Pinboards from './components/PinboardsView.vue';
 
 const app = createApp({});
 
@@ -19,6 +19,6 @@ app.component('InputField', InputField);
 app.component('GalleryCards', GalleryCards)
 app.component('PinGenerator', PinGenerator)
 app.component('ButtonAddBoard', ButtonAddBoard);
-app.component('Pinboards', Pinboards);
+app.component('PinboardView', Pinboards);
 
 app.mount('#app');

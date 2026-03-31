@@ -1,8 +1,8 @@
 <script setup lang="ts">
-  import { computed, ref } from 'vue';
+  import { ref } from 'vue';
   import Modal from './Modal.vue';
   import CreatePinboard from './CreatePinboard.vue';
-  import { IBoardData } from '../interfaces';
+  import { IPinBoard } from '../interfaces';
 
   const isModalVisible = ref(false);
   const boardName = ref('')
@@ -17,15 +17,22 @@
     isModalVisible.value = false;
   }
 
+  function generateId() {
+    let generation = Date.now().toString(36) + Math.random().toString(36).substring(2, 11);
+    let ch = "b"
+    let string = ch + generation
+    return string
+  }  
+
   function sendTitle() {
     if (!boardName.value.trim()) return
     createdTitle.value = boardName.value
     boardName.value = ''
-    showBoard.value = true 
+    showBoard.value = true
     closeModal()
   }
 
-  function onSavedBoard(data: IBoardData) {
+  function onSavedBoard(data: IPinBoard) {
     console.log('Board saved!', data)
     showBoard.value = false  // hide component
   }
@@ -35,7 +42,7 @@
   }
 
   const emit = defineEmits<{
-    (e: "createBoard", title: string): void
+    (e: "createBoard", title: string, id: string): void
   }>()
 
 </script>
@@ -69,7 +76,7 @@
     </template>
   </Modal>
 
-  <CreatePinboard v-if="showBoard" :title="createdTitle" @savedBoard="onSavedBoard" @closeCreate="closeBoard"/>
+  <CreatePinboard v-if="showBoard" :id="generateId()" :title="createdTitle" @savedBoard="onSavedBoard" @closeCreate="closeBoard"/>
 
 </template>
 

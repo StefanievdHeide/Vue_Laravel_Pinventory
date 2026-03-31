@@ -5,20 +5,22 @@ import app from "../firebaseconfig.js";
 import Pin from './pin.vue';
 import Button from './Button.vue';
 import Pinboard from './Pinboard.vue';
-import { IBoardData } from '../interfaces.js';
+import { IPinBoard } from '../interfaces.js';
+import { pins, saveBoard } from '../localstorageservice.js';
 
 const props = defineProps<{
-  title: string
+    id: string
+    title: string
 }>()
 
 const emit = defineEmits<{ 
-    (e: 'savedBoard', data: IBoardData): void 
+    (e: 'savedBoard', data: IPinBoard): void 
     (e: 'closeCreate'): void
 }>()
 
-const db = getFirestore(app);
-let unsubscribe: (() => void) | null = null
-const pins = ref<Array<any>>([]);
+//const db = getFirestore(app);
+//let unsubscribe: (() => void) | null = null
+//const pins = ref<Array<any>>([]);
 const draggedPin = ref<any>(null);
 const isModalVisible = ref(false);
 const boardPins = ref<any[]>([]);
@@ -35,9 +37,13 @@ function closeModal() {
 }
 
 function loadingPins() {
-    unsubscribe = onSnapshot(collection(db, 'pins'), (snapshot) => {
-        pins.value = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data()}))
-    })
+    // unsubscribe = onSnapshot(collection(db, 'pins'), (snapshot) => {
+    //     pins.value = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data()}))
+    // })
+
+    console.log("Loaded pins:", pins.value);
+
+
 }
     
 onMounted(loadingPins);
@@ -74,19 +80,22 @@ function dropToPool() {
 function getData() {
 
     const saveData = {
+        id: props.id,
         boardTitle: props.title,
         pinsOnBoard: boardPins.value.map(pin => ({ ...pin }))
     }
     console.log(saveData);
     saveBoard(saveData)
     emit('savedBoard', saveData)
+    boardPins.value = [] 
 }
+
 
 function closePBCreation() {
     emit('closeCreate');
 }
 
-async function saveBoard(saveData: IBoardData) {
+function saveBoardToFirebase(saveData: IPinBoard) {
 
     if (!saveData) {
       console.error("No data to be saved!");
@@ -96,10 +105,10 @@ async function saveBoard(saveData: IBoardData) {
     console.log(saveData)
     
     // Save data in Firestore
-    await addDoc(collection(db, "boards"), {
-        boardTitle: props.title,
-        pinsOnBoard: boardPins.value.map(pin => ({ ...pin }))
-    });
+    // await addDoc(collection(db, "boards"), {
+    //     boardTitle: props.title,
+    //     pinsOnBoard: boardPins.value.map(pin => ({ ...pin }))
+    // });
 
     boardPins.value = [] 
   }

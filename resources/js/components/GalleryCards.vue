@@ -3,7 +3,7 @@
     import Modal from './Modal.vue';
     import { getFirestore, collection, onSnapshot, doc, deleteDoc } from 'firebase/firestore';
     import EditPinInfo from './EditPinInfo.vue';
-    import { pins } from '../localstorageservice.js';
+    import { deletePin, pins } from '../localstorageservice.js';
 
     const isModalVisible = ref(false);
     const isEditMode = ref(false);
@@ -40,12 +40,11 @@
         modalMode.value = 'deletepin'
     }
 
-    async function deletePin() {
+    async function pinDeletion() {
         const pinID = selectedPin.value.id;
 
-        console.log(selectedPin);
+        deletePin(pinID);
 
-        // await deleteDoc(doc(db, "pins", pinID));
         closeModal();
     }
 
@@ -76,7 +75,7 @@
             
                 <img :src="selectedPin.imageUrl" alt="Image preview" class="col-md-5 mb-3 rounded img-thumbnail"/>
             
-                <p>Description:<br>{{ selectedPin.Description }}</p>{{ selectedPin }}
+                <p>Description:<br>{{ selectedPin.Description }}</p>
 
                 <p>Genre: {{ selectedPin.genre }}</p>
 
@@ -105,7 +104,7 @@
                 @click="deletePinModal">Delete</button>
             <button 
                 v-if="modalMode === 'deletepin'" 
-                @click="deletePin">
+                @click="pinDeletion">
                 Delete
             </button>
             <button @click="closeModal">{{ modalMode === 'checkpin' ? 'Close' :  'Cancel' }}</button>

@@ -5,8 +5,9 @@ import app from "../firebaseconfig.js";
 import Pinboard from './Pinboard.vue';
 import Button from './Button.vue';
 import { IPinBoard } from '../interfaces.js';
+import { pins, loadPins, loadBoards, boards } from '../localstorageservice.js';
 
-const db = getFirestore(app);
+// const db = getFirestore(app);
 
 const pinboards = ref<Array<any>>([]);
 const isModalVisible = ref(false);
@@ -14,12 +15,26 @@ const selectedPin = ref<any>(null);
 const modalMode = ref<'checkpin' | 'deleteboard'>('checkpin');
 const selectedBoard = ref<IPinBoard | null>(null);
 
-let unsubscribe: (() => void) | null = null
+//let unsubscribe: (() => void) | null = null
+
+function generateId() {
+    let generation = Date.now().toString(36) + Math.random().toString(36).substring(2, 11);
+    let ch = "b"
+    let string = ch + generation
+    return string
+  } 
 
 function loadingPins() {
-    unsubscribe = onSnapshot(collection(db, 'boards'), (snapshot) => {
-        pinboards.value = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data()}))
-    })
+    loadPins
+    loadBoards
+    console.log("Loaded pins:", pins.value);
+    pinboards.value = boards.value.map(doc => ({ id: doc.id, ...doc.pinsOnBoard}))
+    generateId()
+    console.log(pinboards.value)
+    
+    // unsubscribe = onSnapshot(collection(db, 'boards'), (snapshot) => {
+    //     pinboards.value = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data()}))
+    // })
 }
     
 onMounted(loadingPins);
@@ -46,7 +61,7 @@ async function deletePinBoard() {
 
     const boardID = selectedBoard.value.id;
 
-    await deleteDoc(doc(db, "boards", boardID));
+    // await deleteDoc(doc(db, "boards", boardID));
     closeModal();
 }
 

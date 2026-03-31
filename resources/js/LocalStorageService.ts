@@ -1,12 +1,13 @@
 import { ref } from "vue";
-import { Ipin } from "./interfaces";
+import { Ipin, IPinBoard } from "./interfaces";
 
 const PINS_KEY = 'pins'
 const BOARDS_KEY = 'boards'
 
 export const pins = ref<Ipin[]>(loadPins());
+export const boards = ref<IPinBoard[]>(loadBoards())
 
-function loadPins() {
+export function loadPins() {
 
     try {
         return JSON.parse(localStorage.getItem(PINS_KEY) || '[]');
@@ -15,6 +16,14 @@ function loadPins() {
     }
 }
 
+export function loadBoards() {
+    try {
+        return JSON.parse(localStorage.getItem(BOARDS_KEY) || '[]');
+    } catch {
+        return [];
+    }
+
+}
 
 export function savePin(pin: Ipin) {
 
@@ -54,6 +63,32 @@ export function updatePin(updatedPin: Ipin) {
 
     localStorage.setItem(PINS_KEY, JSON.stringify(storedPins));
 }
+
+export function deletePin(pinID: string) {
+    console.log("the pin ID", pinID);
+
+    const stored = localStorage.getItem(PINS_KEY);
+    const storedPins: Ipin[] = stored ? JSON.parse(stored) : [];
+
+    console.log(storedPins)
+    
+    const filteredPins = storedPins.filter(p => p.id !== pinID);
+
+    console.log(filteredPins)
+
+    pins.value = filteredPins
+
+
+    localStorage.setItem(PINS_KEY, JSON.stringify(filteredPins));
+}
+
+export function saveBoard(boardData: IPinBoard) {
+
+    console.log( "Data on the board" ,boardData);
+
+
+}
+
 
 
 

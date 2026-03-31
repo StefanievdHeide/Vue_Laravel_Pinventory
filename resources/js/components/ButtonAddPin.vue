@@ -11,7 +11,9 @@
   import { collection, addDoc } from 'firebase/firestore'
   import { db, storage } from '../firebaseconfig'
   import Button from './Button.vue';
+  import { savePin } from '../localstorageservice';
 
+  localStorage.clear(); 
   const isModalVisible = ref(false);
 
   const imagePreviewUrl = ref<string | null>(null);
@@ -64,7 +66,11 @@
     // console.log(imageURL);
   };
 
-  async function savePin(saveInputs: Record<string, string>) {
+  function generateId() {
+    return Date.now().toString(36) + Math.random().toString(36).substring(2, 11);
+  } 
+
+  async function saveData(saveInputs: Record<string, string>) {
 
     if (!selectedImage.value) {
       console.error("No image selected!");
@@ -72,15 +78,29 @@
     }
 
     const imageUrl = await uploadImageToCloudinary(selectedImage.value);
-    console.log(imageUrl);
-    console.log(saveInputs);
-  
-    // Save data in Firestore
-    await addDoc(collection(db, "pins"), {
-        ...saveInputs,            // Title and Description
-        genre: selectedGenre.value,
-        imageUrl: imageUrl,     
-        createdAt: new Date()
+    // console.log(imageUrl);
+    // console.log(saveInputs);
+
+
+    const savedata = {
+      id: generateId(),
+      ...saveInputs,            // Title and Description
+      genre: selectedGenre.value,
+      imageUrl: imageUrl,     
+      createdAt: new Date()
+    }
+
+    savePin(savedata);
+    clearData();
+  }
+
+  function clearData() {
+    selectedGenre.value = '';
+    imagePreviewUrl.value = null;
+    selectedImage.value = null;
+    
+    textInputArray.value.forEach(input => {
+      input.value = '';
     });
   }
 
@@ -93,7 +113,7 @@
       return acc
     }, {} as Record<string, string>)
 
-    savePin(saveInputs);
+    saveData(saveInputs);
     closeModal();
     
   }

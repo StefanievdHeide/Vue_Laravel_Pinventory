@@ -2,19 +2,17 @@
     import { onMounted, onUnmounted, ref } from 'vue';
     import Modal from './Modal.vue';
     import { getFirestore, collection, onSnapshot, doc, deleteDoc } from 'firebase/firestore';
-    import app from "../firebaseconfig.js";
     import EditPinInfo from './EditPinInfo.vue';
+    import { pins } from '../localstorageservice.js';
 
     const isModalVisible = ref(false);
     const isEditMode = ref(false);
 
-    const db = getFirestore(app);
-
-    const pins = ref<Array<any>>([]);
     const selectedPin = ref<any>(null);
     const modalMode = ref<'checkpin' | 'deletepin'>('checkpin');
 
     function openModal(pin: any) {
+        console.log("Loaded pins:", pins.value);
         selectedPin.value = pin;
         modalMode.value = 'checkpin'
         isModalVisible.value = true;
@@ -28,16 +26,11 @@
 
     function closeEdit() {
         isEditMode.value = false;
-    }
-    let unsubscribe: (() => void) | null = null
+    }   
 
-    function loadingPins() {
-        unsubscribe = onSnapshot(collection(db, 'pins'), (snapshot) => {
-            pins.value = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data()}))
-        })
-    }
-    
-    onMounted(loadingPins);
+    onMounted(() => {
+        console.log("Loaded pins:", pins.value);
+    });
 
     function closeModal() {
         isModalVisible.value = false;
@@ -52,7 +45,7 @@
 
         console.log(selectedPin);
 
-        await deleteDoc(doc(db, "pins", pinID));
+        // await deleteDoc(doc(db, "pins", pinID));
         closeModal();
     }
 
@@ -83,7 +76,7 @@
             
                 <img :src="selectedPin.imageUrl" alt="Image preview" class="col-md-5 mb-3 rounded img-thumbnail"/>
             
-                <p>Description:<br>{{ selectedPin.Description }}</p>
+                <p>Description:<br>{{ selectedPin.Description }}</p>{{ selectedPin }}
 
                 <p>Genre: {{ selectedPin.genre }}</p>
 

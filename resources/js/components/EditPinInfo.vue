@@ -3,7 +3,7 @@
     import Modal from './Modal.vue';
 
     import InputField from './InputField.vue';
-    import type { Igenres } from '../interfaces';
+    import type { Igenres, Ipin } from '../interfaces';
     import MultipleSelector from './MultipleSelector.vue';
     import FileInput from './FileInput.vue';
 
@@ -12,12 +12,13 @@
     import { collection, getDocs, getFirestore, doc, deleteField, setDoc } from 'firebase/firestore'
     import { db, storage } from '../firebaseconfig'
     import app from "../firebaseconfig.js";
+    import { updatePin } from '../localstorageservice.js';
 
     const database = getFirestore(app);
 
     const props = defineProps<{
         isVisible: boolean,
-        selectedPin: any | null
+        selectedPin: Ipin | null
     }>();
 
     const localPin = ref<any>(null);
@@ -65,31 +66,31 @@
 
         const dataID = localPin.value.id;
 
-        const updatedSaveData: Record<string, any> = {
+        const updatedSaveData: Ipin = {
+            id: dataID,
             Title: localPin.value.Title,
             Description: localPin.value.Description,
             genre: localPin.value.genre,
-            imageUrl: localPin.value.imageUrl, 
+            imageUrl: localPin.value.imageUrl,
         }
 
         if (localPin.value.genre === 'Video Game') {
             updatedSaveData['Video Game'] = localPin.value['Video Game'];
-            updatedSaveData['Band/Artist'] = deleteField();
+            delete updatedSaveData['Band/Artist'];
         }
 
         if (localPin.value.genre === 'Music') {
             updatedSaveData['Band/Artist'] = localPin.value['Band/Artist'];
-            updatedSaveData['Video Game'] = deleteField();
+            delete updatedSaveData['Video Game'];
         }
 
-        const pinRef = doc(db, 'pins', dataID);
+        updatePin(updatedSaveData);
 
-        await setDoc(doc(db, 'pins', dataID), updatedSaveData, { merge: true });
+        //await setDoc(doc(db, 'pins', dataID), updatedSaveData, { merge: true });
 
         closeModal()
 
     }
-
 
 </script>
 
@@ -113,7 +114,7 @@
 
                 <MultipleSelector v-model="localPin.genre" :genres="genreArray"/>
 
-                <div v-if="localPin.genre === 'Video Game' " class="text-center mb-3">
+                <div v-if="localPin.genre === 'Video Game' " class="text-center mb-3"> {{ localPin['Video Game'] }}
                     <InputField v-model="localPin['Video Game']"  :options="[{label: 'Video Game', value: localPin['Video Game']}]"/>
                 </div>
 

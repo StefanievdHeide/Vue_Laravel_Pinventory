@@ -5,39 +5,23 @@ import app from "../firebaseconfig.js";
 import Pinboard from './Pinboard.vue';
 import Button from './Button.vue';
 import { IPinBoard } from '../interfaces.js';
-import { pins, loadPins, loadBoards, boards } from '../localstorageservice.js';
+import { pins, loadPins, loadBoards, boards, deleteBoard } from '../localstorageservice.js';
 
-// const db = getFirestore(app);
-
-const pinboards = ref<Array<any>>([]);
 const isModalVisible = ref(false);
 const selectedPin = ref<any>(null);
 const modalMode = ref<'checkpin' | 'deleteboard'>('checkpin');
 const selectedBoard = ref<IPinBoard | null>(null);
 
-//let unsubscribe: (() => void) | null = null
-
-function generateId() {
-    let generation = Date.now().toString(36) + Math.random().toString(36).substring(2, 11);
-    let ch = "b"
-    let string = ch + generation
-    return string
-  } 
-
 function loadingPins() {
     loadPins
     loadBoards
-    console.log("Loaded pins:", pins.value);
-    pinboards.value = boards.value.map(doc => ({ id: doc.id, ...doc.pinsOnBoard}))
-    generateId()
-    console.log(pinboards.value)
-    
-    // unsubscribe = onSnapshot(collection(db, 'boards'), (snapshot) => {
-    //     pinboards.value = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data()}))
-    // })
+    console.log("Loaded boards:", boards.value);
 }
-    
-onMounted(loadingPins);
+
+onMounted(() => {
+    console.log("Loaded pins:", boards.value);
+    loadingPins
+});
 
 function openModal(pin: any) {
     selectedPin.value = pin;
@@ -56,11 +40,15 @@ function deleteBoardModal(board: IPinBoard) {
 }
 
 
-async function deletePinBoard() {
+function deletePinBoard() {
     if (!selectedBoard.value) return;
 
     const boardID = selectedBoard.value.id;
 
+    console.log("pinboardsview" ,boardID)
+
+    console.log("pinboardview", pins);
+    deleteBoard(boardID);
     // await deleteDoc(doc(db, "boards", boardID));
     closeModal();
 }
@@ -72,7 +60,7 @@ async function deletePinBoard() {
     <div class="col-md-12 d-flex align-items-center flex-column">
 
         <Pinboard
-            v-for="board in pinboards"
+            v-for="board in boards"
             :pins="board.pinsOnBoard"
             :key="board.id"
             :draggable="false"

@@ -84,42 +84,53 @@ export function deletePin(pinID: string) {
 
 export function saveBoard(boardData: IPinBoard) {
 
-    console.log( "Data on the board" ,boardData);
+    console.log( "Data on the board" , boardData);
 
+    let storedBoards: IPinBoard[] = [];
+
+    try {
+        const stored = localStorage.getItem(BOARDS_KEY);
+        storedBoards = stored ? JSON.parse(stored) : [];
+        console.log(stored);
+    } catch (err) {
+        console.error("Failed to parse localStorage:", err);
+        storedBoards = [];
+    }
+
+    console.log("storedstuff" ,storedBoards)
+    
+    storedBoards.push(boardData);
+    console.log("pushed data" ,storedBoards);
+    console.log(localStorage.getItem(BOARDS_KEY))
+
+    localStorage.setItem(BOARDS_KEY, JSON.stringify(storedBoards));
+
+    boards.value = storedBoards;
+
+    console.log(localStorage.getItem(BOARDS_KEY))
 
 }
 
+export function deleteBoard(boardID: string) {
 
+    console.log("pins LSService", pins.value)
 
+    console.log("LSservice" ,boardID)
 
-// export const localStorageService = {
-//   getPins() {
-//     return JSON.parse(localStorage.getItem(PINS_KEY) || '[]')
-//   },
+    const stored = localStorage.getItem(BOARDS_KEY);
+    const storedBoards: IPinBoard[] = stored ? JSON.parse(stored) : [];
 
-//   savePin(pin: Record<string, any>) {
-//     const pins = this.getPins()
-//     pins.push(pin)
-//     localStorage.setItem(PINS_KEY, JSON.stringify(pins))
-//   },
+    console.log(storedBoards)
+    
+    const filteredBoards = storedBoards.filter(p => p.id !== boardID);
 
-//   deletePin(id: number) {
-//     const pins = this.getPins().filter(p => p.createdAt !== id)
-//     localStorage.setItem(PINS_KEY, JSON.stringify(pins))
-//   },
+    console.log(filteredBoards)
 
-//   getBoards() {
-//     return JSON.parse(localStorage.getItem(BOARDS_KEY) || '[]')
-//   },
+    boards.value = filteredBoards
 
-//   saveBoard(board: { boardTitle: string, pinsOnBoard: any[] }) {
-//     const boards = this.getBoards()
-//     boards.push(board)
-//     localStorage.setItem(BOARDS_KEY, JSON.stringify(boards))
-//   },
+    localStorage.setItem(BOARDS_KEY, JSON.stringify(filteredBoards));
+}
 
-//   clearAll() {
-//     localStorage.removeItem(PINS_KEY)
-//     localStorage.removeItem(BOARDS_KEY)
-//   }
-// }
+export function clearAll() {
+    localStorage.clear()
+}

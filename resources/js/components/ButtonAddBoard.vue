@@ -50,9 +50,13 @@
 <template>
 
   <!-- Button -->
-  <button class="col-md-3 buttonAdd" @click="openModal">
+  <div class="d-flex justify-content-between">
+    <button class="col-md-3 buttonAdd" @click="openModal">
       <i class="icon__primary bi bi-plus display-2"></i>
   </button>
+
+  </div>
+  
 
   <!-- Modal -->
 
@@ -76,7 +80,11 @@
     </template>
   </Modal>
 
-  <CreatePinboard v-if="showBoard" :id="generateId()" :title="createdTitle" @savedBoard="onSavedBoard" @closeCreate="closeBoard"/>
+  <div class="row d-flex align-items-start">
+    <CreatePinboard v-if="showBoard" :id="generateId()" :title="createdTitle" @savedBoard="onSavedBoard" @closeCreate="closeBoard"/>
+  </div>
+
+  
 
 </template>
 

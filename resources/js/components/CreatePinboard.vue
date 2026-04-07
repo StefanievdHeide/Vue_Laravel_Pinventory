@@ -20,7 +20,7 @@ const emit = defineEmits<{
 
 //const db = getFirestore(app);
 //let unsubscribe: (() => void) | null = null
-//const pins = ref<Array<any>>([]);
+const pinPool = ref<Array<any>>([]);
 const draggedPin = ref<any>(null);
 const isModalVisible = ref(false);
 const boardPins = ref<any[]>([]);
@@ -57,7 +57,7 @@ function dropToBoard() {
 
     if (!boardPins.value.some(p => p.id === draggedPin.value.id)) {
         boardPins.value.push(draggedPin.value);
-        pins.value = pins.value.filter(
+        pinPool.value = pinPool.value.filter(
             p => p.id !== draggedPin.value.id
         )
     }
@@ -67,8 +67,8 @@ function dropToBoard() {
 
 function dropToPool() {
 
-    if (!pins.value.some(p => p.id === draggedPin.value.id)) {
-        pins.value.push(draggedPin.value);
+    if (!pinPool.value.some(p => p.id === draggedPin.value.id)) {
+        pinPool.value.push(draggedPin.value);
         boardPins.value = boardPins.value.filter(
             p => p.id !== draggedPin.value.id
         )

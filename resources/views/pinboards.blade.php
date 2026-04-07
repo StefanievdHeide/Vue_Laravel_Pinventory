@@ -4,10 +4,8 @@
 
         <x-divider text="Create Pinboard" class="m-5" />
 
-            <!-- <div class="d-flex align-items-center"> -->
-                <button-clear-storage></button-clear-storage>
-                <button-add-board></button-add-board>
-            <!-- </div> -->
+            <button-clear-storage></button-clear-storage>
+            <button-add-board></button-add-board>
             
         <x-divider text="Pinboards" class="m-5" />
 

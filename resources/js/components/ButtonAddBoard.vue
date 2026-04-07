@@ -3,6 +3,7 @@
   import Modal from './Modal.vue';
   import CreatePinboard from './CreatePinboard.vue';
   import { IPinBoard } from '../interfaces';
+  import ButtonClearStorage from '../components/ButtonClearStorage.vue';
 
   const isModalVisible = ref(false);
   const boardName = ref('')
@@ -50,14 +51,12 @@
 <template>
 
   <!-- Button -->
-  <div class="d-flex justify-content-between">
+  <div class="">
     <button class="col-md-3 buttonAdd" @click="openModal">
       <i class="icon__primary bi bi-plus display-2"></i>
-  </button>
-
+    </button>
   </div>
-  
-
+    
   <!-- Modal -->
 
   <Modal :isVisible="isModalVisible">
@@ -80,9 +79,13 @@
     </template>
   </Modal>
 
-  <div class="row d-flex align-items-start">
-    <CreatePinboard v-if="showBoard" :id="generateId()" :title="createdTitle" @savedBoard="onSavedBoard" @closeCreate="closeBoard"/>
+  <div class="row">
+    <div class="d-flex align-items-start">
+      <CreatePinboard v-if="showBoard" :id="generateId()" :title="createdTitle" @savedBoard="onSavedBoard" @closeCreate="closeBoard"/>
+    </div>
   </div>
+
+  
 
   
 

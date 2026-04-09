@@ -201,7 +201,7 @@ p {
     border-radius: 10px;
     border: 2px solid base.$White;
     float: left;
-    width: 75%;
+    width: 95%;
     box-shadow: 0 4px 8px 5px rgba(0, 0, 0, 0.2), 0 6px 20px 2px rgba(0, 0, 0, 0.19);
     
     &__content {
@@ -250,7 +250,7 @@ p {
     overflow-x: auto;
     overflow-y: hidden;
     height: 180px;
-    z-index: 0;
+    z-index: 1;
     background-color: base.$BlackLight;
 }
 

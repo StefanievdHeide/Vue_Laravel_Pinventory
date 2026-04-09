@@ -9,26 +9,12 @@ import { IPinBoard } from '../interfaces.js';
 import { pins, saveBoard } from '../localstorageservice.js';
 import { activeBoard, clearBoard } from '../pinboardStore'
 
-// const props = defineProps<{
-//     id: string
-//     title: string
-// }>()
-
-// const emit = defineEmits<{ 
-//     (e: 'savedBoard', data: IPinBoard): void 
-//     (e: 'closeCreate'): void
-// }>()
-
-//const db = getFirestore(app);
-//let unsubscribe: (() => void) | null = null
 const pinPool = ref<Array<any>>([]);
 const draggedPin = ref<any>(null);
 const isModalVisible = ref(false);
 const boardPins = ref<any[]>([]);
 const board = activeBoard
 const showBoard = ref(false)
-
-
 const selectedPin = ref<any>(null);
 
 function openModal(pin: any) {
@@ -97,9 +83,15 @@ function closePBCreation() {
 </script>
 
 <template >
-    <div v-if="board" class="row d-flex align-items-center">
+    <div v-if="board" class="row align-items-center">
+        
+        <div class="col-md-2 d-flex justify-content-end align-items-center">
+            <button class="p-2 buttonAdd me-2" @click="getData">
+                <i class="icon__primary bi bi-floppy-fill display-2"></i>
+            </button>
+        </div>
 
-        <div class="col-md-10 d-flex justify-content-center">
+        <div class="col-md-8 d-flex justify-content-center">
 
             <Pinboard
                 :pins="boardPins"
@@ -115,9 +107,10 @@ function closePBCreation() {
 
         </div>
     
-        <div class="col-md-2 d-flex justify-content-around flex-column">
-            <Button :icon="'-floppy-fill'" :size="'secondary'" @click="getData"></Button>
-            <Button :icon="'-x'" :size="'secondary'" @click="closePBCreation"></Button>
+        <div class="col-md-2 d-flex justify-content-start align-items-center">
+            <button class="p-2 buttonAdd ml-2" @click="closePBCreation">
+                <i class="icon__primary bi bi-x display-2"></i>
+            </button>
         </div>
     </div>
 
@@ -153,11 +146,11 @@ function closePBCreation() {
         </template>
     </Modal>
 
-
-    <div v-if="board" class="dragDiv d-flex align-items-center"
-        @drop="dropToPool"
-        @dragover.prevent
-    >
+    <div class="d-flex justify-content-center">
+        <div v-if="board" class="dragDiv align-items-center"
+            @drop="dropToPool"
+            @dragover.prevent
+        >
 
         <Pin
             v-for="pin in pinPool"
@@ -167,6 +160,9 @@ function closePBCreation() {
             @dragstart="startDrag(pin)"
         />
     </div>
+
+    </div>
+    
 
 
 </template>

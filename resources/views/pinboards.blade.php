@@ -5,8 +5,8 @@
         <x-divider text="Create Pinboard" class="m-5" />
 
             <div class="d-flex justify-content-around">
-                <button-clear-storage></button-clear-storage>
                 <button-add-board></button-add-board>
+                <button-clear-storage></button-clear-storage>
             </div>
 
             <!-- <create-pinboard></create-pinboard> -->

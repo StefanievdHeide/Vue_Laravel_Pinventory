@@ -6,20 +6,16 @@
   import type { Iinputarray } from '../interfaces';
   import MultipleSelector from './MultipleSelector.vue';
   import FileInput from './FileInput.vue';
-
   import { uploadImageToCloudinary } from '../uploadimage';
-  import { collection, addDoc } from 'firebase/firestore'
-  import { db, storage } from '../firebaseconfig'
   import Button from './Button.vue';
   import { savePin } from '../localstorageservice';
 
   localStorage.clear(); 
   const isModalVisible = ref(false);
-
   const imagePreviewUrl = ref<string | null>(null);
-
   // Image file to save
   const selectedImage = ref<File | null>(null);
+  const isSaving = ref(false)
 
   function openModal() {
     isModalVisible.value = true;
@@ -58,17 +54,19 @@
 
   const handleImageSelected = (file: File) => {
     selectedImage.value = file;
-    // console.log('Image selected:', file);
   };
 
   const handleImageCreation = (imageURL: string) => {
     imagePreviewUrl.value = imageURL;
-    // console.log(imageURL);
   };
 
   function generateId() {
     return Date.now().toString(36) + Math.random().toString(36).substring(2, 11);
   } 
+
+  const isFormValid = computed(() => {
+    return selectedImage.value && selectedGenre.value && visibleInputs.value.every(i => i.value.trim())
+  })
 
   async function saveData(saveInputs: Record<string, string>) {
 
@@ -78,9 +76,6 @@
     }
 
     const imageUrl = await uploadImageToCloudinary(selectedImage.value);
-    // console.log(imageUrl);
-    // console.log(saveInputs);
-
 
     const savedata = {
       id: generateId(),
@@ -104,7 +99,11 @@
     });
   }
 
-  function saveButton() {
+  async function saveButton() {
+
+    if (isSaving.value) return
+     
+    isSaving.value = true
 
     // Reduces the array of objects into a single object, putting input.label as the key and input.value as value
     // Starts with initial empty object, expect string keys and string values.
@@ -113,9 +112,10 @@
       return acc
     }, {} as Record<string, string>)
 
-    saveData(saveInputs);
+    await saveData(saveInputs)
+
+    isSaving.value = false
     closeModal();
-    
   }
 
 </script>
@@ -124,8 +124,9 @@
 
   <!-- Button -->
   <Button
-    :icon="'-plus display-2'"
+    :icon="isSaving ? '-hourglass-split display-2' :  '-plus display-2'"
     @click="openModal"
+    :disabled="isSaving"
   />
 
   <!-- Modal -->
@@ -153,7 +154,7 @@
       </template>
 
     <template #footer>
-      <button @click="saveButton">Save</button>
+      <button @click="saveButton" :disabled="isSaving || !isFormValid">{{ isSaving ? 'Saving...' : 'Save' }}</button>
       <button @click="closeModal">Close</button>
     </template>
   </Modal>

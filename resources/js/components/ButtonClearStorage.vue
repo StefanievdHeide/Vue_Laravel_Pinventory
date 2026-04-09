@@ -22,12 +22,9 @@
 <template>
 
   <!-- Button -->
-  <div class="d-flex justify-content-center">
     <button class="col-md-3 buttonAdd" @click="openModal">
       <i class="icon__primary bi bi-database-x display-2"></i>
   </button>
-
-  </div>
   
 
   <!-- Modal -->

@@ -7,16 +7,17 @@ import Button from './Button.vue';
 import Pinboard from './Pinboard.vue';
 import { IPinBoard } from '../interfaces.js';
 import { pins, saveBoard } from '../localstorageservice.js';
+import { activeBoard, clearBoard } from '../pinboardStore'
 
-const props = defineProps<{
-    id: string
-    title: string
-}>()
+// const props = defineProps<{
+//     id: string
+//     title: string
+// }>()
 
-const emit = defineEmits<{ 
-    (e: 'savedBoard', data: IPinBoard): void 
-    (e: 'closeCreate'): void
-}>()
+// const emit = defineEmits<{ 
+//     (e: 'savedBoard', data: IPinBoard): void 
+//     (e: 'closeCreate'): void
+// }>()
 
 //const db = getFirestore(app);
 //let unsubscribe: (() => void) | null = null
@@ -24,6 +25,9 @@ const pinPool = ref<Array<any>>([]);
 const draggedPin = ref<any>(null);
 const isModalVisible = ref(false);
 const boardPins = ref<any[]>([]);
+const board = activeBoard
+const showBoard = ref(false)
+
 
 const selectedPin = ref<any>(null);
 
@@ -37,13 +41,7 @@ function closeModal() {
 }
 
 function loadingPins() {
-    // unsubscribe = onSnapshot(collection(db, 'pins'), (snapshot) => {
-    //     pins.value = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data()}))
-    // })
-
-    console.log("Loaded pins:", pins.value);
-
-
+    pinPool.value = [...pins.value]
 }
     
 onMounted(loadingPins);
@@ -78,45 +76,28 @@ function dropToPool() {
 }
 
 function getData() {
+    if (!board.value) return
 
     const saveData = {
-        id: props.id,
-        boardTitle: props.title,
+        id: board.value.id,
+        boardTitle: board.value.title,
         pinsOnBoard: boardPins.value.map(pin => ({ ...pin }))
     }
-    console.log(saveData);
     saveBoard(saveData)
-    emit('savedBoard', saveData)
+    clearBoard()
     boardPins.value = [] 
+    pinPool.value = [...pins.value]
 }
-
 
 function closePBCreation() {
-    emit('closeCreate');
+    clearBoard()
+    showBoard.value = false // hide component
 }
-
-function saveBoardToFirebase(saveData: IPinBoard) {
-
-    if (!saveData) {
-      console.error("No data to be saved!");
-      return;
-    }
-
-    console.log(saveData)
-    
-    // Save data in Firestore
-    // await addDoc(collection(db, "boards"), {
-    //     boardTitle: props.title,
-    //     pinsOnBoard: boardPins.value.map(pin => ({ ...pin }))
-    // });
-
-    boardPins.value = [] 
-  }
 
 </script>
 
-<template>
-    <div class="row d-flex align-items-center">
+<template >
+    <div v-if="board" class="row d-flex align-items-center">
 
         <div class="col-md-10 d-flex justify-content-center">
 
@@ -128,7 +109,7 @@ function saveBoardToFirebase(saveData: IPinBoard) {
                 @drop="dropToBoard"
             >
                 <template #title>
-                    {{ props.title }}
+                    {{ board?.title }}
                 </template>
             </Pinboard>
 
@@ -173,13 +154,13 @@ function saveBoardToFirebase(saveData: IPinBoard) {
     </Modal>
 
 
-    <div class="dragDiv d-flex align-items-center"
+    <div v-if="board" class="dragDiv d-flex align-items-center"
         @drop="dropToPool"
         @dragover.prevent
     >
 
         <Pin
-            v-for="pin in pins"
+            v-for="pin in pinPool"
             :key="pin.id"
             :ImgSrc="pin.imageUrl"
             draggable="true"

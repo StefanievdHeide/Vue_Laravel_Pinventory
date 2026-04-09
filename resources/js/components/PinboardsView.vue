@@ -15,11 +15,9 @@ const selectedBoard = ref<IPinBoard | null>(null);
 function loadingPins() {
     loadPins
     loadBoards
-    console.log("Loaded boards:", boards.value);
 }
 
 onMounted(() => {
-    console.log("Loaded pins:", boards.value);
     loadingPins
 });
 
@@ -45,11 +43,7 @@ function deletePinBoard() {
 
     const boardID = selectedBoard.value.id;
 
-    console.log("pinboardsview" ,boardID)
-
-    console.log("pinboardview", pins);
     deleteBoard(boardID);
-    // await deleteDoc(doc(db, "boards", boardID));
     closeModal();
 }
 

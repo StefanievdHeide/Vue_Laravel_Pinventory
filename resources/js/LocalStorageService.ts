@@ -38,15 +38,10 @@ export function savePin(pin: Ipin) {
     }
 
     storedPins.push(pin);
-    console.log(storedPins);
 
     localStorage.setItem(PINS_KEY, JSON.stringify(storedPins));
 
     pins.value = storedPins;
-
-    console.log("Updated pins:", pins.value);
-
-    console.log(localStorage.getItem(PINS_KEY))
 }
 
 export function updatePin(updatedPin: Ipin) {
@@ -69,15 +64,10 @@ export function deletePin(pinID: string) {
 
     const stored = localStorage.getItem(PINS_KEY);
     const storedPins: Ipin[] = stored ? JSON.parse(stored) : [];
-
-    console.log(storedPins)
     
     const filteredPins = storedPins.filter(p => p.id !== pinID);
 
-    console.log(filteredPins)
-
     pins.value = filteredPins
-
 
     localStorage.setItem(PINS_KEY, JSON.stringify(filteredPins));
 }
@@ -96,35 +86,18 @@ export function saveBoard(boardData: IPinBoard) {
         console.error("Failed to parse localStorage:", err);
         storedBoards = [];
     }
-
-    console.log("storedstuff" ,storedBoards)
-    
     storedBoards.push(boardData);
-    console.log("pushed data" ,storedBoards);
-    console.log(localStorage.getItem(BOARDS_KEY))
 
     localStorage.setItem(BOARDS_KEY, JSON.stringify(storedBoards));
 
     boards.value = storedBoards;
-
-    console.log(localStorage.getItem(BOARDS_KEY))
-
 }
 
 export function deleteBoard(boardID: string) {
-
-    console.log("pins LSService", pins.value)
-
-    console.log("LSservice" ,boardID)
-
     const stored = localStorage.getItem(BOARDS_KEY);
     const storedBoards: IPinBoard[] = stored ? JSON.parse(stored) : [];
-
-    console.log(storedBoards)
     
     const filteredBoards = storedBoards.filter(p => p.id !== boardID);
-
-    console.log(filteredBoards)
 
     boards.value = filteredBoards
 

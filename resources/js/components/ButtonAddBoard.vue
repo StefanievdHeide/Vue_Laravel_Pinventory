@@ -4,11 +4,10 @@
   import CreatePinboard from './CreatePinboard.vue';
   import { IPinBoard } from '../interfaces';
   import ButtonClearStorage from '../components/ButtonClearStorage.vue';
+  import { activeBoard ,createBoard } from '../pinboardStore';
 
   const isModalVisible = ref(false);
   const boardName = ref('')
-  const createdTitle = ref('')
-  const showBoard = ref(false)
 
   function openModal() {
     isModalVisible.value = true;
@@ -27,24 +26,11 @@
 
   function sendTitle() {
     if (!boardName.value.trim()) return
-    createdTitle.value = boardName.value
+    const id = generateId()
+    createBoard(boardName.value, id)
     boardName.value = ''
-    showBoard.value = true
     closeModal()
   }
-
-  function onSavedBoard(data: IPinBoard) {
-    console.log('Board saved!', data)
-    showBoard.value = false  // hide component
-  }
-
-  function closeBoard() {
-    showBoard.value = false // hide component
-  }
-
-  const emit = defineEmits<{
-    (e: "createBoard", title: string, id: string): void
-  }>()
 
 </script>
 
@@ -78,16 +64,6 @@
       <button @click="closeModal">Close</button>
     </template>
   </Modal>
-
-  <div class="row">
-    <div class="d-flex align-items-start">
-      <CreatePinboard v-if="showBoard" :id="generateId()" :title="createdTitle" @savedBoard="onSavedBoard" @closeCreate="closeBoard"/>
-    </div>
-  </div>
-
-  
-
-  
 
 </template>
 

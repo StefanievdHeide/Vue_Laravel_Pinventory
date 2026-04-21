@@ -10,28 +10,48 @@
     font-style: normal;
 }
 
+html, body {
+    margin: 0;
+    padding: 0;
+}
+
+.page {
+    display: flex;
+}
+
 body {
     font-family: 'PressStart', sans-serif;
     background-color: base.$Black;
 }
 
+.container {
+    flex: 1;
+}
+
+
 p {
     color: base.$Gray;
 }
 
+h1 {
+    color: base.$White !important
+}
+
 .main {
-    margin-left: 200px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
 }
 
 .sidenav {
-    height: 100%;
+    height: 100vh;
     width: 200px;
-    position: fixed;
+    position: sticky;
     z-index: 1;
     top: 0;
-    left: 0;
     background-color: base.$BlackLight;
-    overflow-x: hidden;
+    overflow-y: auto;
     padding-top: 20px;
     box-shadow: 4px 0 12px rgba(0, 0, 0, 0.6); // gives that “floating” look
     border-right: 1px solid base.$BlackLightHover; // subtle border for contrast
@@ -88,6 +108,8 @@ p {
     &:hover {
         box-shadow: 0 4px 8px 5px rgba(0, 0, 0, 0.2), 0 6px 20px 2px rgba(0, 0, 0, 0.19);
         opacity: 100;
+        transition: 0.2s ease;
+        transform: scale(1.15);
     }
 
 }
@@ -133,13 +155,14 @@ p {
 
     &:hover {
         opacity: 0.7;
+        transition: 0.2s ease;
     }
 }
 
 .modal {
 
     &__mask {
-        z-index: 1;
+        z-index: 3;
         position: fixed;
         inset: 0;
         background: rgba(0, 0, 0, 0.5);
@@ -175,9 +198,8 @@ p {
     }
 
     &__footer {
-        // text-align: right;
         display: flex;
-        justify-content: between;
+        justify-content: space-between;
         color: base.$White;
     }
 }
@@ -201,7 +223,7 @@ p {
     border-radius: 10px;
     border: 2px solid base.$White;
     float: left;
-    width: 75%;
+    width: 95%;
     box-shadow: 0 4px 8px 5px rgba(0, 0, 0, 0.2), 0 6px 20px 2px rgba(0, 0, 0, 0.19);
     
     &__content {
@@ -240,6 +262,14 @@ p {
 
 }
 
+.pinboardView {
+
+    &__Drag {
+        padding-bottom: 180px;
+    }
+
+}
+
 .dragDiv {
     position: fixed;
     width: 75%;
@@ -250,10 +280,37 @@ p {
     overflow-x: auto;
     overflow-y: hidden;
     height: 180px;
-    z-index: 0;
+    z-index: 1;
     background-color: base.$BlackLight;
 }
 
 .dropField {
     padding: 5px 8px;
+}
+
+footer {
+    margin-top: auto;
+}
+
+.footer {
+    
+    &__text {
+        color: base.$White;
+        font-size: 0.55rem;
+    }
+
+    &__link {
+        color: base.$White;
+        text-decoration: none;
+
+        i {
+            color: base.$White;
+            transition: 0.2s ease;
+        }
+
+        &:hover i {
+            color: base.$Gray;
+            transform: scale(1.15);
+        }
+    }
 }

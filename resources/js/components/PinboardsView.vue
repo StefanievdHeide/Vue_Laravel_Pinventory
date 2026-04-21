@@ -1,28 +1,23 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
-import { getFirestore, collection, onSnapshot, doc, deleteDoc } from 'firebase/firestore';
-import app from "../firebaseconfig.js";
 import Pinboard from './Pinboard.vue';
 import Button from './Button.vue';
 import { IPinBoard } from '../interfaces.js';
+import { pins, loadPins, loadBoards, boards, deleteBoard } from '../localstorageservice.js';
 
-const db = getFirestore(app);
-
-const pinboards = ref<Array<any>>([]);
 const isModalVisible = ref(false);
 const selectedPin = ref<any>(null);
 const modalMode = ref<'checkpin' | 'deleteboard'>('checkpin');
 const selectedBoard = ref<IPinBoard | null>(null);
 
-let unsubscribe: (() => void) | null = null
-
 function loadingPins() {
-    unsubscribe = onSnapshot(collection(db, 'boards'), (snapshot) => {
-        pinboards.value = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data()}))
-    })
+    loadPins
+    loadBoards
 }
-    
-onMounted(loadingPins);
+
+onMounted(() => {
+    loadingPins
+});
 
 function openModal(pin: any) {
     selectedPin.value = pin;
@@ -41,12 +36,12 @@ function deleteBoardModal(board: IPinBoard) {
 }
 
 
-async function deletePinBoard() {
+function deletePinBoard() {
     if (!selectedBoard.value) return;
 
     const boardID = selectedBoard.value.id;
 
-    await deleteDoc(doc(db, "boards", boardID));
+    deleteBoard(boardID);
     closeModal();
 }
 
@@ -57,7 +52,7 @@ async function deletePinBoard() {
     <div class="col-md-12 d-flex align-items-center flex-column">
 
         <Pinboard
-            v-for="board in pinboards"
+            v-for="board in boards"
             :pins="board.pinsOnBoard"
             :key="board.id"
             :draggable="false"

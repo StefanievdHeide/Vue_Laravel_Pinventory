@@ -1,13 +1,13 @@
 <script setup lang="ts">
-  import { computed, ref } from 'vue';
+  import { ref } from 'vue';
   import Modal from './Modal.vue';
   import CreatePinboard from './CreatePinboard.vue';
-  import { IBoardData } from '../interfaces';
+  import { IPinBoard } from '../interfaces';
+  import ButtonClearStorage from '../components/ButtonClearStorage.vue';
+  import { activeBoard ,createBoard } from '../pinboardStore';
 
   const isModalVisible = ref(false);
   const boardName = ref('')
-  const createdTitle = ref('')
-  const showBoard = ref(false)
 
   function openModal() {
     isModalVisible.value = true;
@@ -17,36 +17,32 @@
     isModalVisible.value = false;
   }
 
+  function generateId() {
+    let generation = Date.now().toString(36) + Math.random().toString(36).substring(2, 11);
+    let ch = "b"
+    let string = ch + generation
+    return string
+  }  
+
   function sendTitle() {
     if (!boardName.value.trim()) return
-    createdTitle.value = boardName.value
+    const id = generateId()
+    createBoard(boardName.value, id)
     boardName.value = ''
-    showBoard.value = true 
     closeModal()
   }
-
-  function onSavedBoard(data: IBoardData) {
-    console.log('Board saved!', data)
-    showBoard.value = false  // hide component
-  }
-
-  function closeBoard() {
-    showBoard.value = false // hide component
-  }
-
-  const emit = defineEmits<{
-    (e: "createBoard", title: string): void
-  }>()
 
 </script>
 
 <template>
 
   <!-- Button -->
-  <button class="col-md-3 buttonAdd" @click="openModal">
+  <div class="">
+    <button class="col-md-3 buttonAdd" @click="openModal">
       <i class="icon__primary bi bi-plus display-2"></i>
-  </button>
-
+    </button>
+  </div>
+    
   <!-- Modal -->
 
   <Modal :isVisible="isModalVisible">
@@ -68,8 +64,6 @@
       <button @click="closeModal">Close</button>
     </template>
   </Modal>
-
-  <CreatePinboard v-if="showBoard" :title="createdTitle" @savedBoard="onSavedBoard" @closeCreate="closeBoard"/>
 
 </template>
 

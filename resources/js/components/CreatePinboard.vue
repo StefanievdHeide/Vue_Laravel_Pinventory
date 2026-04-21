@@ -5,24 +5,16 @@ import app from "../firebaseconfig.js";
 import Pin from './pin.vue';
 import Button from './Button.vue';
 import Pinboard from './Pinboard.vue';
-import { IBoardData } from '../interfaces.js';
+import { IPinBoard } from '../interfaces.js';
+import { pins, saveBoard } from '../localstorageservice.js';
+import { activeBoard, clearBoard } from '../pinboardStore'
 
-const props = defineProps<{
-  title: string
-}>()
-
-const emit = defineEmits<{ 
-    (e: 'savedBoard', data: IBoardData): void 
-    (e: 'closeCreate'): void
-}>()
-
-const db = getFirestore(app);
-let unsubscribe: (() => void) | null = null
-const pins = ref<Array<any>>([]);
+const pinPool = ref<Array<any>>([]);
 const draggedPin = ref<any>(null);
 const isModalVisible = ref(false);
 const boardPins = ref<any[]>([]);
-
+const board = activeBoard
+const showBoard = ref(false)
 const selectedPin = ref<any>(null);
 
 function openModal(pin: any) {
@@ -35,9 +27,7 @@ function closeModal() {
 }
 
 function loadingPins() {
-    unsubscribe = onSnapshot(collection(db, 'pins'), (snapshot) => {
-        pins.value = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data()}))
-    })
+    pinPool.value = [...pins.value]
 }
     
 onMounted(loadingPins);
@@ -51,7 +41,7 @@ function dropToBoard() {
 
     if (!boardPins.value.some(p => p.id === draggedPin.value.id)) {
         boardPins.value.push(draggedPin.value);
-        pins.value = pins.value.filter(
+        pinPool.value = pinPool.value.filter(
             p => p.id !== draggedPin.value.id
         )
     }
@@ -61,8 +51,8 @@ function dropToBoard() {
 
 function dropToPool() {
 
-    if (!pins.value.some(p => p.id === draggedPin.value.id)) {
-        pins.value.push(draggedPin.value);
+    if (!pinPool.value.some(p => p.id === draggedPin.value.id)) {
+        pinPool.value.push(draggedPin.value);
         boardPins.value = boardPins.value.filter(
             p => p.id !== draggedPin.value.id
         )
@@ -72,44 +62,36 @@ function dropToPool() {
 }
 
 function getData() {
+    if (!board.value) return
 
     const saveData = {
-        boardTitle: props.title,
+        id: board.value.id,
+        boardTitle: board.value.title,
         pinsOnBoard: boardPins.value.map(pin => ({ ...pin }))
     }
-    console.log(saveData);
     saveBoard(saveData)
-    emit('savedBoard', saveData)
+    clearBoard()
+    boardPins.value = [] 
+    pinPool.value = [...pins.value]
 }
 
 function closePBCreation() {
-    emit('closeCreate');
+    clearBoard()
+    showBoard.value = false // hide component
 }
-
-async function saveBoard(saveData: IBoardData) {
-
-    if (!saveData) {
-      console.error("No data to be saved!");
-      return;
-    }
-
-    console.log(saveData)
-    
-    // Save data in Firestore
-    await addDoc(collection(db, "boards"), {
-        boardTitle: props.title,
-        pinsOnBoard: boardPins.value.map(pin => ({ ...pin }))
-    });
-
-    boardPins.value = [] 
-  }
 
 </script>
 
-<template>
-    <div class="row d-flex align-items-center">
+<template >
+    <div v-if="board" class="row align-items-center">
+        
+        <div class="col-md-2 d-flex justify-content-end align-items-center">
+            <button class="p-2 buttonAdd me-2" @click="getData">
+                <i class="icon__primary bi bi-floppy-fill display-2"></i>
+            </button>
+        </div>
 
-        <div class="col-md-10 d-flex justify-content-center">
+        <div class="col-md-8 d-flex justify-content-center">
 
             <Pinboard
                 :pins="boardPins"
@@ -119,15 +101,16 @@ async function saveBoard(saveData: IBoardData) {
                 @drop="dropToBoard"
             >
                 <template #title>
-                    {{ props.title }}
+                    {{ board?.title }}
                 </template>
             </Pinboard>
 
         </div>
     
-        <div class="col-md-2 d-flex justify-content-around flex-column">
-            <Button :icon="'-floppy-fill'" :size="'secondary'" @click="getData"></Button>
-            <Button :icon="'-x'" :size="'secondary'" @click="closePBCreation"></Button>
+        <div class="col-md-2 d-flex justify-content-start align-items-center">
+            <button class="p-2 buttonAdd ml-2" @click="closePBCreation">
+                <i class="icon__primary bi bi-x display-2"></i>
+            </button>
         </div>
     </div>
 
@@ -159,34 +142,34 @@ async function saveBoard(saveData: IBoardData) {
         </template>
 
         <template #footer>
-            <button @click="closeModal">Close</button>
+            <div class="d-flex justify-content-center">
+                <button @click="closeModal">Close</button>
+            </div>
+            
         </template>
     </Modal>
 
+    <div class="d-flex justify-content-center">
+        <div v-if="board" class="dragDiv align-items-center"
+            @drop="dropToPool"
+            @dragover.prevent
+        >
 
-    <div class="dragDiv d-flex align-items-center"
-        @drop="dropToPool"
-        @dragover.prevent
-    >
+            <Pin
+                v-for="pin in pinPool"
+                :key="pin.id"
+                :ImgSrc="pin.imageUrl"
+                draggable="true"
+                @dragstart="startDrag(pin)"
+            />
+        </div>
 
-        <Pin
-            v-for="pin in pins"
-            :key="pin.id"
-            :ImgSrc="pin.imageUrl"
-            draggable="true"
-            @dragstart="startDrag(pin)"
-        />
     </div>
-
 
 </template>
 
 <style lang="scss">
 
 @use '../../css/app.scss';
-
-body {
-    padding-bottom: 200px;
-}
 
 </style>

@@ -1,20 +1,17 @@
 <script setup lang="ts">
-    import { onMounted, onUnmounted, ref } from 'vue';
+    import { onMounted, ref } from 'vue';
     import Modal from './Modal.vue';
-    import { getFirestore, collection, onSnapshot, doc, deleteDoc } from 'firebase/firestore';
-    import app from "../firebaseconfig.js";
     import EditPinInfo from './EditPinInfo.vue';
+    import { deletePin, pins } from '../localstorageservice.js';
 
     const isModalVisible = ref(false);
     const isEditMode = ref(false);
 
-    const db = getFirestore(app);
-
-    const pins = ref<Array<any>>([]);
     const selectedPin = ref<any>(null);
     const modalMode = ref<'checkpin' | 'deletepin'>('checkpin');
 
     function openModal(pin: any) {
+        // console.log("Loaded pins:", pins.value);
         selectedPin.value = pin;
         modalMode.value = 'checkpin'
         isModalVisible.value = true;
@@ -28,16 +25,11 @@
 
     function closeEdit() {
         isEditMode.value = false;
-    }
-    let unsubscribe: (() => void) | null = null
+    }   
 
-    function loadingPins() {
-        unsubscribe = onSnapshot(collection(db, 'pins'), (snapshot) => {
-            pins.value = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data()}))
-        })
-    }
-    
-    onMounted(loadingPins);
+    onMounted(() => {
+        // console.log("Loaded pins:", pins.value);
+    });
 
     function closeModal() {
         isModalVisible.value = false;
@@ -47,12 +39,11 @@
         modalMode.value = 'deletepin'
     }
 
-    async function deletePin() {
+    async function pinDeletion() {
         const pinID = selectedPin.value.id;
 
-        console.log(selectedPin);
+        deletePin(pinID);
 
-        await deleteDoc(doc(db, "pins", pinID));
         closeModal();
     }
 
@@ -112,7 +103,7 @@
                 @click="deletePinModal">Delete</button>
             <button 
                 v-if="modalMode === 'deletepin'" 
-                @click="deletePin">
+                @click="pinDeletion">
                 Delete
             </button>
             <button @click="closeModal">{{ modalMode === 'checkpin' ? 'Close' :  'Cancel' }}</button>

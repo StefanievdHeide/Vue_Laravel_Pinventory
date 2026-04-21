@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
-import { getFirestore, collection, onSnapshot, doc, deleteDoc } from 'firebase/firestore';
-import app from "../firebaseconfig.js";
 import Pinboard from './Pinboard.vue';
 import Button from './Button.vue';
 import { IPinBoard } from '../interfaces.js';

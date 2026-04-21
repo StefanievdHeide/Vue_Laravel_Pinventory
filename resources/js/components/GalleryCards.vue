@@ -1,7 +1,6 @@
 <script setup lang="ts">
-    import { onMounted, onUnmounted, ref } from 'vue';
+    import { onMounted, ref } from 'vue';
     import Modal from './Modal.vue';
-    import { getFirestore, collection, onSnapshot, doc, deleteDoc } from 'firebase/firestore';
     import EditPinInfo from './EditPinInfo.vue';
     import { deletePin, pins } from '../localstorageservice.js';
 
@@ -12,7 +11,7 @@
     const modalMode = ref<'checkpin' | 'deletepin'>('checkpin');
 
     function openModal(pin: any) {
-        console.log("Loaded pins:", pins.value);
+        // console.log("Loaded pins:", pins.value);
         selectedPin.value = pin;
         modalMode.value = 'checkpin'
         isModalVisible.value = true;
@@ -29,7 +28,7 @@
     }   
 
     onMounted(() => {
-        console.log("Loaded pins:", pins.value);
+        // console.log("Loaded pins:", pins.value);
     });
 
     function closeModal() {

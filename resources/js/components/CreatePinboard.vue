@@ -142,7 +142,10 @@ function closePBCreation() {
         </template>
 
         <template #footer>
-            <button @click="closeModal">Close</button>
+            <div class="d-flex justify-content-center">
+                <button @click="closeModal">Close</button>
+            </div>
+            
         </template>
     </Modal>
 
@@ -152,27 +155,21 @@ function closePBCreation() {
             @dragover.prevent
         >
 
-        <Pin
-            v-for="pin in pinPool"
-            :key="pin.id"
-            :ImgSrc="pin.imageUrl"
-            draggable="true"
-            @dragstart="startDrag(pin)"
-        />
-    </div>
+            <Pin
+                v-for="pin in pinPool"
+                :key="pin.id"
+                :ImgSrc="pin.imageUrl"
+                draggable="true"
+                @dragstart="startDrag(pin)"
+            />
+        </div>
 
     </div>
-    
-
 
 </template>
 
 <style lang="scss">
 
 @use '../../css/app.scss';
-
-body {
-    padding-bottom: 200px;
-}
 
 </style>

@@ -13,7 +13,7 @@
     const updateSelector = (event: Event) => {
         const value = (event.target as HTMLSelectElement).value;
         emit('update:modelValue', value);
-        console.log(value);
+        // console.log(value);
     }
 
 </script>

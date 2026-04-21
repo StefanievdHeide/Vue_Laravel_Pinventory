@@ -8,13 +8,23 @@
     </head>
     <body>
 
-        <x-sidebar/>
-        <div class="main">
-            <div class="container-fluid mt-4">
-                <div class="row mt-5">
+        <div class="page">
+
+            <x-sidebar/>
+
+            <div class="main">
+                <div class="container mt-4">
                     {{ $slot }}
                 </div>
+
+                <x-footer 
+                    business="" 
+                    github="https://github.com/StefanievdHeide" 
+                    linkedin="https://www.linkedin.com/in/stefanievdheide/">
+                </x-footer>
+
             </div>
+            
         </div>
     </body>
     

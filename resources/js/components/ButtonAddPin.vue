@@ -10,7 +10,6 @@
   import Button from './Button.vue';
   import { savePin } from '../localstorageservice';
 
-  localStorage.clear(); 
   const isModalVisible = ref(false);
   const imagePreviewUrl = ref<string | null>(null);
   // Image file to save

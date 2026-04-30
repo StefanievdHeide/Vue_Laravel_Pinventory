@@ -11,12 +11,12 @@ const modalMode = ref<'checkpin' | 'deleteboard'>('checkpin');
 const selectedBoard = ref<IPinBoard | null>(null);
 
 function loadingPins() {
-    loadPins
-    loadBoards
+    loadPins()
+    loadBoards()
 }
 
 onMounted(() => {
-    loadingPins
+    loadingPins();
 });
 
 function openModal(pin: any) {

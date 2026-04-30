@@ -39,7 +39,7 @@
         modalMode.value = 'deletepin'
     }
 
-    async function pinDeletion() {
+    function pinDeletion() {
         const pinID = selectedPin.value.id;
 
         deletePin(pinID);

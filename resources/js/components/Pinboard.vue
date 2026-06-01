@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Pin from './pin.vue'
+import Pin from './Pin.vue'
 import type { Ipin } from '../interfaces';
 
 const props = defineProps<{

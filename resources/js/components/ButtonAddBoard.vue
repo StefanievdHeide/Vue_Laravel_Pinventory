@@ -47,7 +47,7 @@
 
   <Modal :isVisible="isModalVisible">
     <template #header>
-      <h2 class="text-center">Add a new pin!</h2>
+      <h2 class="text-center">Add a new board!</h2>
     </template>
 
     <template #body>

@@ -80,13 +80,18 @@ export function saveBoard(boardData: IPinBoard) {
 
     try {
         const stored = localStorage.getItem(BOARDS_KEY);
-        storedBoards = stored ? JSON.parse(stored) : [];
-        console.log(stored);
+        let storedBoards = stored ? JSON.parse(stored) : [];
     } catch (err) {
         console.error("Failed to parse localStorage:", err);
         storedBoards = [];
     }
-    storedBoards.push(boardData);
+
+    const index =storedBoards.findIndex(b => b.id === boardData.id);
+    if (index !== -1) {
+        storedBoards[index] = boardData;
+    } else {
+        storedBoards.push(boardData);
+    }    
 
     localStorage.setItem(BOARDS_KEY, JSON.stringify(storedBoards));
 
@@ -106,4 +111,6 @@ export function deleteBoard(boardID: string) {
 
 export function clearAll() {
     localStorage.clear()
+    pins.value = [];
+    boards.value = [];
 }

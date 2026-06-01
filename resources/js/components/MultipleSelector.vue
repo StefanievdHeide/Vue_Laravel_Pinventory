@@ -22,6 +22,7 @@
   
     <div class="form-floating mb-3">
         <select class="genre-select form-select" id="floatingSelect" :value="modelValue" @change="updateSelector">
+            <option value="" disabled hidden>Select a genre</option>
             <option
             v-for="(name, index) in genres"
             :key="index"
@@ -31,7 +32,7 @@
                 {{ name.value }}
             </option>
         </select>
-        <label for="floatingselect">Genre</label>
+        <label for="floatingSelect">Genre</label>
     </div>
 </template>
 

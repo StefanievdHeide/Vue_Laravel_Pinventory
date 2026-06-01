@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
-import { getFirestore, collection, onSnapshot, doc, addDoc } from 'firebase/firestore';
-import app from "../firebaseconfig.js";
-import Pin from './pin.vue';
+import { ref, onMounted, computed } from 'vue';
+import Pin from './Pin.vue';
 import Button from './Button.vue';
 import Pinboard from './Pinboard.vue';
 import { IPinBoard } from '../interfaces.js';
 import { pins, saveBoard } from '../localstorageservice.js';
 import { activeBoard, clearBoard } from '../pinboardStore'
 
-const pinPool = ref<Array<any>>([]);
+const pinPool = computed(() => 
+    pins.value.filter(pin => !boardPins.value.some(bp => bp.id === pin.id)) 
+); 
 const draggedPin = ref<any>(null);
 const isModalVisible = ref(false);
 const boardPins = ref<any[]>([]);
@@ -27,7 +27,7 @@ function closeModal() {
 }
 
 function loadingPins() {
-    pinPool.value = [...pins.value]
+    
 }
     
 onMounted(loadingPins);
@@ -41,15 +41,13 @@ function dropToBoard() {
 
     if (!boardPins.value.some(p => p.id === draggedPin.value.id)) {
         boardPins.value.push(draggedPin.value);
-        pinPool.value = pinPool.value.filter(
-            p => p.id !== draggedPin.value.id
-        )
     }
 
     draggedPin.value = null
 }
 
 function dropToPool() {
+    if (!draggedPin.value) return
 
     if (!pinPool.value.some(p => p.id === draggedPin.value.id)) {
         pinPool.value.push(draggedPin.value);
@@ -71,8 +69,7 @@ function getData() {
     }
     saveBoard(saveData)
     clearBoard()
-    boardPins.value = [] 
-    pinPool.value = [...pins.value]
+    boardPins.value = []
 }
 
 function closePBCreation() {

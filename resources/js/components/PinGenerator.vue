@@ -371,7 +371,7 @@ function saveDesign() {
     closeModal();
 }
 
-function saveCanvasToImage(name: string) {
+async function saveCanvasToImage(name: string) {
     hideHandles(true);
     
     // Force a render so visibility changes apply
@@ -388,14 +388,18 @@ function saveCanvasToImage(name: string) {
         target: texture,
     });
 
-    // Extract from the PIXI app canvas as a canvas
-    const canvas = app.renderer.extract.canvas(texture) as HTMLCanvasElement;
-
-    // Convert to image and download
+    // Extract from the PIXI app canvas with base64 string
+    const imageData = await app.renderer.extract.base64({
+        target: texture,
+        format: 'png',
+    }); 
     const link = document.createElement('a');
-    link.download = name;
-    link.href = canvas.toDataURL('image/png');
-    link.click();
+    link.href = imageData; 
+    link.download = name || 'pin-design'; 
+    document.body.appendChild(link); 
+    link.click(); 
+
+    document.body.removeChild(link); 
 
     texture.destroy(true);
     hideHandles(false);

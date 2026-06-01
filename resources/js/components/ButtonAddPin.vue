@@ -22,6 +22,7 @@
 
   function closeModal() {
     isModalVisible.value = false;
+    clearData();
   }
 
   const textInputArray = ref<Iinputarray[]>([
@@ -99,11 +100,6 @@
   }
 
   async function saveButton() {
-
-    if (isSaving.value) return
-     
-    isSaving.value = true
-
     // Reduces the array of objects into a single object, putting input.label as the key and input.value as value
     // Starts with initial empty object, expect string keys and string values.
     const saveInputs = visibleInputs.value.reduce((acc, input) => {
@@ -111,10 +107,18 @@
       return acc
     }, {} as Record<string, string>)
 
-    await saveData(saveInputs)
+    if (isSaving.value) return
+    isSaving.value = true
 
-    isSaving.value = false
-    closeModal();
+    try {
+      await saveData(saveInputs)
+      closeModal();
+    } catch (err) {
+      console.error('Save failed:', err);
+    } finally {
+      isSaving.value = false
+    }
+
   }
 
 </script>

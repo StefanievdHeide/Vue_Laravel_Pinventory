@@ -6,15 +6,8 @@
     import type { Igenres, Ipin } from '../interfaces';
     import MultipleSelector from './MultipleSelector.vue';
     import FileInput from './FileInput.vue';
-
     import { uploadImageToCloudinary } from '../uploadimage';
-    
-    import { collection, getDocs, getFirestore, doc, deleteField, setDoc } from 'firebase/firestore'
-    import { db, storage } from '../firebaseconfig'
-    import app from "../firebaseconfig.js";
     import { updatePin } from '../localstorageservice.js';
-
-    const database = getFirestore(app);
 
     const props = defineProps<{
         isVisible: boolean,
@@ -66,12 +59,18 @@
 
         const dataID = localPin.value.id;
 
+        let imageUrl = localPin.value.imageUrl;
+
+        if (selectedImage.value) {
+            imageUrl = await uploadImageToCloudinary(selectedImage.value);
+        }
+
         const updatedSaveData: Ipin = {
             id: dataID,
             Title: localPin.value.Title,
             Description: localPin.value.Description,
             genre: localPin.value.genre,
-            imageUrl: localPin.value.imageUrl,
+            imageUrl: imageUrl,
         }
 
         if (localPin.value.genre === 'Video Game') {
@@ -85,9 +84,6 @@
         }
 
         updatePin(updatedSaveData);
-
-        //await setDoc(doc(db, 'pins', dataID), updatedSaveData, { merge: true });
-
         closeModal()
 
     }
@@ -95,7 +91,7 @@
 </script>
 
 <template>
-    <Modal :isVisible="props.isVisible">
+    <Modal v-if="localPin" :isVisible="props.isVisible">
         <template #header>
             <h2 class="text-center">{{ localPin.Title }}</h2>
         </template>
